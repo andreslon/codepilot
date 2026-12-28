@@ -119,6 +119,11 @@ function Scope() {
       >
         {t('nav.addProject')}
       </Button>
+      {name && (
+        <Button icon="terminal" className="newproject" title={keys('J')} onClick={() => void newTerminal()}>
+          {t('nav.terminal')}
+        </Button>
+      )}
     </>
   );
 }
@@ -556,12 +561,6 @@ export function App() {
         <span className="tools">
           {welcomed && inProject && (
             <>
-              <IconButton
-                icon="terminal"
-                label={`${t('term.new')} (${keys('J')})`}
-                onClick={() => void newTerminal()}
-              />
-              <span className="tools-sep" />
               <IconButton
                 icon="layout-sidebar-left"
                 label={t('nav.sidebar')}

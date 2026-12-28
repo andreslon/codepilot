@@ -2801,11 +2801,3 @@ form > .ui-tfc + .ui-tac {
 .app :is(.ui-tfc__box input, .ui-tac__box textarea):focus-visible {
   outline: 0;
 }
-
-/* Between the action of the top bar and the switches of the layout. */
-.tools-sep {
-  width: 1px;
-  height: 16px;
-  margin: 0 4px;
-  background: var(--ln2);
-}
