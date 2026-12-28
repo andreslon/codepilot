@@ -246,8 +246,7 @@
     "new": "New terminal",
     "kill": "Close {{name}}",
     "empty": "No terminals open.",
-    "ended": "Ended",
-    "link": "Open this link?"
+    "ended": "Ended"
   },
   "search": {
     "placeholder": "Search in the space",

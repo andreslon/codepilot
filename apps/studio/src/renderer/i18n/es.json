@@ -246,8 +246,7 @@
     "new": "Nueva terminal",
     "kill": "Cerrar {{name}}",
     "empty": "No hay terminales abiertas.",
-    "ended": "Terminada",
-    "link": "¿Abrir este enlace?"
+    "ended": "Terminada"
   },
   "search": {
     "placeholder": "Buscar en el espacio",

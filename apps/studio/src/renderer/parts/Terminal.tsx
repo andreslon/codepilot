@@ -89,13 +89,10 @@ function view(id: string): View {
     scrollback: 8000,
     minimumContrastRatio: 3,
     theme: colorsOf(theme()),
-    // A program can put any address below a text, so the person sees it first.
     linkHandler: {
-      activate: (_, url) =>
-        void ask({ title: i18n.t('term.link'), text: url, yes: i18n.t('common.open') }).then((yes) => {
-          term.focus();
-          if (yes !== null) void attempt(() => call('app.openExternal', { url }));
-        }),
+      activate: (_, url) => {
+        if (/^https?:\/\//.test(url)) void attempt(() => call('app.openExternal', { url }));
+      },
     },
   });
   const fit = new FitAddon();
