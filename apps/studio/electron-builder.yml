@@ -45,6 +45,16 @@ mac:
   artifactName: ${productName}-${version}-${arch}.${ext}
   icon: build/icon.png
   category: public.app-category.developer-tools
+dmg:
+  icon: build/icon.icns
+  background: build/background.tiff
+  # The hidden files go below the window: a Finder that shows hidden files would put them over the app.
+  # Each one is the same file the DMG already writes there.
+  contents:
+    - { x: 130, y: 220, type: file }
+    - { x: 410, y: 220, type: link, path: /Applications }
+    - { x: 130, y: 700, type: file, name: .background.tiff, path: build/background.tiff }
+    - { x: 410, y: 700, type: file, name: .VolumeIcon.icns, path: build/icon.icns }
 linux:
   target: [AppImage, deb]
   icon: build/icon.png
