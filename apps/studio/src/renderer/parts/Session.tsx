@@ -160,6 +160,20 @@ const Conversation = memo(function Conversation({ s }: { s: Session }) {
 
 const views = new Map<string, 'chat' | 'term'>();
 const drafts = new Map<string, string>();
+/** A copied file keeps its path. A copied picture has none, so it is saved first. */
+async function pastedPath(file: File): Promise<string | null> {
+  const path = window.studio.pathOf(file);
+  if (path) return path;
+  const type = file.type as 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp';
+  if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(type) || file.size > MAX_PASTE)
+    return null;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return call('fs.paste', { type, data: btoa(binary) });
+}
+const MAX_PASTE = 10 * 1024 * 1024;
 /** Adds text to the message box of a session, also when it is not on screen. */
 export function addToDraft(id: string, text: string): void {
   const had = drafts.get(id) ?? '';
@@ -376,6 +390,17 @@ export function SessionView({
             value={draft}
             rows={compactHead ? 1 : 3}
             onChange={(e) => setDraft(e.target.value)}
+            onPaste={(e) => {
+              const list = [...e.clipboardData.files];
+              if (!list.length) return;
+              e.preventDefault();
+              void attempt(async () => {
+                const paths = await Promise.all(list.map(pastedPath));
+                const text = paths.filter((p): p is string => p !== null).map((p) => forAi(p, s.cwd));
+                if (text.length) addToDraft(id, text.join(' '));
+                if (text.length < list.length) notify(t('session.pasteBad'), true);
+              });
+            }}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
               e.preventDefault();

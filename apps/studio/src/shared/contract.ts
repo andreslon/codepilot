@@ -143,6 +143,14 @@ export const INPUTS = {
   'fs.create': z.object({ path, kind: z.enum(['file', 'dir']) }),
   'fs.rename': z.object({ from: path, to: path }),
   'fs.trash': z.object({ path }),
+  /** A pasted image becomes a file, so an AI can read it. Base64, up to 10 MB. */
+  'fs.paste': z.object({
+    type: z.enum(['image/png', 'image/jpeg', 'image/gif', 'image/webp']),
+    data: z
+      .string()
+      .max(14_000_000)
+      .regex(/^[A-Za-z0-9+/]*={0,2}$/),
+  }),
   'fs.files': z.object({ roots: z.array(path).max(30) }),
   'fs.search': z.object({
     roots: z.array(path).max(30),
@@ -539,6 +547,7 @@ export interface Outputs {
   'fs.create': void;
   'fs.rename': void;
   'fs.trash': void;
+  'fs.paste': string;
   'fs.files': string[];
   'fs.search': { hits: SearchHit[]; more: boolean };
   'fs.replace': { files: number; count: number };

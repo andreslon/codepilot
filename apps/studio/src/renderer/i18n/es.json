@@ -175,7 +175,8 @@
     "quit": "Hay sesiones en curso",
     "quitText": "Si sales, las sesiones en curso se detienen.",
     "ended": "Terminó. Esto es lo último que mostró.",
-    "toPull": "Ver pull request #{{number}}"
+    "toPull": "Ver pull request #{{number}}",
+    "pasteBad": "Solo se pueden pegar imágenes (PNG, JPEG, GIF o WebP, hasta 10 MB) y archivos."
   },
   "editor": {
     "unsaved": "¿Cerrar sin guardar?",

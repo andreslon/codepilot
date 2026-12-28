@@ -175,7 +175,8 @@
     "quit": "Sessions are running",
     "quitText": "If you quit, the sessions that are running stop.",
     "ended": "It ended. This is the last thing it showed.",
-    "toPull": "See pull request #{{number}}"
+    "toPull": "See pull request #{{number}}",
+    "pasteBad": "Only pictures (PNG, JPEG, GIF or WebP, up to 10 MB) and files can be pasted."
   },
   "editor": {
     "unsaved": "Close without saving?",
