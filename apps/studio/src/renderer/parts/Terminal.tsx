@@ -12,6 +12,7 @@ import i18n from '../i18n';
 import { baseName } from '../paths';
 import type { Theme } from '../themes';
 import { forShell, TAKES, useDrop } from './drop';
+import { macKey } from './termKeys';
 import { cx, DropHint, Icon, IconButton, openMenu, onWheelClick, Skeleton, Empty } from './ui';
 
 interface View {
@@ -129,6 +130,12 @@ function view(id: string): View {
       return false;
     }
     if (mod && !e.altKey && k === 'v') return false;
+    const edit = /^mac/i.test(navigator.platform) ? macKey(e) : null;
+    if (edit) {
+      send(edit);
+      e.preventDefault();
+      return false;
+    }
     if (e.shiftKey && k === 'enter') {
       send('\x1b\r');
       e.preventDefault();
