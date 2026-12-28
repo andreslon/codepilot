@@ -7,6 +7,7 @@ import type { Changed, Found, Order, Query } from '../search';
 import { buildSessions, findLinks } from '../sessions';
 import type { Store } from '../store';
 import type { Terminals } from '../terminals';
+import type { Updater } from '../updater';
 import type { UsageIndex } from '../usage/usage';
 
 export type Look = NonNullable<Settings['look']>;
@@ -19,6 +20,8 @@ export interface System {
   trash: (path: string) => Promise<void>;
   /** The dialog of the system to choose folders or a file. */
   pick: (o: Input<'fs.pick'>) => Promise<string[]>;
+  /** New versions of the app. */
+  updates: Pick<Updater, 'state' | 'check' | 'install'>;
   /** Keeps the screen on, and says whether it does. */
   awake: (on: boolean) => boolean;
   /** Colors of the window itself. */

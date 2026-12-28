@@ -39,8 +39,27 @@ export const SettingsSchema = z.object({
   theme: z.string().min(1).max(300),
   /** Colors of the window before the interface is ready, and of its buttons. */
   look: z.object({ background: hex, symbol: hex }).nullable(),
+  /** auto installs when the app closes, ask lets the person choose, off never looks. */
+  updates: z.enum(['auto', 'ask', 'off']),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
+
+/** Where the next version is. */
+export interface UpdateState {
+  phase: 'idle' | 'checking' | 'latest' | 'downloading' | 'ready' | 'available' | 'error';
+  /** The new version, when there is one. */
+  version: string | null;
+  /** Of the download, from 0 to 100. */
+  percent: number;
+  /** The app cannot replace itself here, so the person downloads the installer. */
+  manual: boolean;
+  /** What the person downloads, or the page of the release. */
+  url: string | null;
+  /** It installs when the app closes. */
+  onQuit: boolean;
+  /** The person said later: nothing is shown until the next check. */
+  later: boolean;
+}
 
 /** A theme of VS Code found in this computer. */
 export interface ThemeInfo {
@@ -83,6 +102,10 @@ export const INPUTS = {
   'app.showLog': none,
   /** Keeps the screen on, so the computer does not lock while the AI works. */
   'app.awake': z.object({ on: z.boolean() }),
+  'update.state': none,
+  /** Looks now, also when updates are off. */
+  'update.check': none,
+  'update.install': z.object({ when: z.enum(['now', 'quit', 'later']) }),
   'settings.get': none,
   'settings.set': SettingsSchema.partial(),
   'themes.list': none,
@@ -492,6 +515,9 @@ export interface Outputs {
   'app.log': void;
   'app.showLog': void;
   'app.awake': boolean;
+  'update.state': UpdateState;
+  'update.check': UpdateState;
+  'update.install': void;
   'settings.get': Settings;
   'settings.set': Settings;
   'themes.list': ThemeInfo[];
@@ -579,6 +605,7 @@ export type Input<C extends Command> = z.infer<(typeof INPUTS)[C]>;
 export interface Events {
   'term.data': { id: string; data: string };
   'term.changed': TermInfo[];
+  'update.state': UpdateState;
   'sessions.changed': Session[];
   /** `roots` are folders of a project; `paths` say more or less where in them. */
   'files.changed': { roots: string[]; paths: string[] };

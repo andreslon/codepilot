@@ -38,6 +38,7 @@ const DEFAULTS: Settings = {
   wrap: false,
   theme: 'midnight',
   look: null,
+  updates: 'ask',
 };
 
 export class Store {

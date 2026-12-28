@@ -10,6 +10,7 @@ const EVENTS = new Set([
   'usage.progress',
   'open.session',
   'app.problem',
+  'update.state',
 ]);
 const bridge: Bridge = {
   invoke: (command, input) => ipcRenderer.invoke('studio', command, input),

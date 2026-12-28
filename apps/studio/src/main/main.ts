@@ -30,6 +30,7 @@ import { isInside } from './paths';
 import { replaceInThread, Searcher } from './search';
 import { Store } from './store';
 import { Terminals } from './terminals';
+import { Updater } from './updater';
 import { UsageIndex } from './usage/usage';
 import { Watchers } from './watchers';
 import { MIN, placeWindow, readWindow, saveWindow } from './window';
@@ -222,6 +223,11 @@ async function start(): Promise<void> {
 
   const watchers = new Watchers((roots, paths) => send('files.changed', { roots, paths }));
   const searcher = new Searcher(join(__dirname, 'search-worker.cjs'));
+  const updater = new Updater({
+    mode: () => store.settings.updates,
+    send: (s) => send('update.state', s),
+    log,
+  });
 
   const commands = createCommands({
     store,
@@ -249,6 +255,7 @@ async function start(): Promise<void> {
       trash: (path) => shell.trashItem(path),
       pick,
       awake,
+      updates: updater,
       github: {
         client: () => account.client,
         connect: (token) => account.connect(token),
@@ -292,12 +299,14 @@ async function start(): Promise<void> {
       : null,
   );
   win = openWindow(log, store.settings.look ?? DARK);
+  updater.start();
   app.on('second-instance', () => {
     if (win?.isMinimized()) win.restore();
     win?.focus();
   });
   app.on('will-quit', () => {
     clearInterval(tick);
+    updater.stop();
     watchers.keep([]);
     usage.close();
     terms.killAll();

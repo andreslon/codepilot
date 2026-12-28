@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TextField } from '../affect/text-field';
 import { Switch } from '../affect/switch';
+import { Select } from '../affect/select';
 import { useTranslation } from 'react-i18next';
 import { About } from './Home';
 import { call, useLoad } from '../api';
@@ -9,6 +10,7 @@ import { attempt, saveSettings, set, useApp } from '../state';
 import { OWN, ownTheme, type OwnTheme } from '../themes';
 import { Button, field, H2, IconButton, Link, Skeleton } from '../parts/ui';
 import { AiPicker, LanguagePicker } from './Welcome';
+import { restartToUpdate } from '../parts/Update';
 
 /** GitHub fills the form with these permissions. Contents to write is what a merge needs. */
 export const tokenFor = (owner?: string): string =>
@@ -64,6 +66,58 @@ export function GitHubForm({ onDone }: { onDone: () => void }) {
       </dl>
       <p className="mut">{t('settings.tokenHint')}</p>
     </form>
+  );
+}
+/** How new versions arrive, and where the next one is. */
+function Updates() {
+  const { t } = useTranslation();
+  const mode = useApp((s) => s.settings.updates);
+  const u = useApp((s) => s.update);
+  const [busy, setBusy] = useState(false);
+  const status =
+    u && u.phase !== 'idle' ? t(`update.${u.phase}Status`, { version: u.version, percent: u.percent }) : '';
+  return (
+    <section>
+      <H2 icon="cloud-download">{t('update.title')}</H2>
+      <Select
+        label={t('update.mode')}
+        value={mode}
+        onChange={(v) => void saveSettings({ updates: v as typeof mode })}
+        options={(['auto', 'ask', 'off'] as const).map((m) => ({ value: m, label: t(`update.${m}`) }))}
+      />
+      <p className="mut">{t(u?.manual ? 'update.manualHint' : `update.${mode}Hint`)}</p>
+      <div className="btns">
+        <Button
+          icon="refresh"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            void attempt(() => call('update.check')).then(() => setBusy(false));
+          }}
+        >
+          {t('update.check')}
+        </Button>
+        {u?.phase === 'ready' && (
+          <Button primary icon="debug-restart" onClick={() => void restartToUpdate()}>
+            {t('update.restart')}
+          </Button>
+        )}
+        {u?.phase === 'available' && u.url && (
+          <Button
+            primary
+            icon="cloud-download"
+            onClick={() => void attempt(() => call('app.openExternal', { url: u.url as string }))}
+          >
+            {t('update.download')}
+          </Button>
+        )}
+      </div>
+      {status && (
+        <p className="mut" role="status">
+          {status}
+        </p>
+      )}
+    </section>
   );
 }
 /** A small picture of the theme: its background and the colors of its code. */
@@ -197,6 +251,7 @@ export function SettingsPage() {
           onChange={(e) => void saveSettings({ sign: e.target.checked })}
         />
       </section>
+      <Updates />
       <section>
         <H2 icon="question">{t('settings.help')}</H2>
         <div className="btns">

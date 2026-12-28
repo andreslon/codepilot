@@ -6,6 +6,7 @@ import i18n from './i18n';
 import { Changes } from './parts/Changes';
 import { Motion } from './parts/Motion';
 import { Palette } from './parts/Palette';
+import { UpdateCard } from './parts/Update';
 import { Sash } from './parts/Sash';
 import { Side } from './parts/Side';
 import { Bubbles } from './parts/Bubbles';
@@ -184,7 +185,7 @@ function Rail() {
         tour="projects"
         icon="folder-library"
         label={t('nav.projects')}
-        name={t('nav.projects')}
+        name={t('short.projects')}
         on={editing !== null || page === 'projects' || page === 'project'}
         mark={wait}
         run={() => (id && (editing || page !== 'project') ? openProject(id) : goto('projects'))}
@@ -596,6 +597,7 @@ export function App() {
       <QuestionDialog />
       <ContextMenu />
       <Notice />
+      <UpdateCard />
       <Bubbles />
     </div>
   );

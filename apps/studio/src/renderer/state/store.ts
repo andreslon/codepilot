@@ -1,6 +1,14 @@
 /** The state of the interface, and how components read it. */
 import { useEffect, useSyncExternalStore } from 'react';
-import type { AiInfo, Outputs, Project, Session, Settings, TermInfo } from '../../shared/contract';
+import type {
+  AiInfo,
+  Outputs,
+  Project,
+  Session,
+  Settings,
+  TermInfo,
+  UpdateState,
+} from '../../shared/contract';
 import { call } from '../api';
 import { sync, type Grid } from '../parts/grid';
 
@@ -88,6 +96,8 @@ export interface State {
   place: { line: number; column: number; language: string } | null;
   question: (Question & { answer: (v: string | null) => void }) | null;
   notice: { text: string; error: boolean } | null;
+  /** The next version of the app. */
+  update: UpdateState | null;
   /** The screen stays on. Off each time the app starts. */
   awake: boolean;
   progress: { done: number; total: number };
@@ -108,6 +118,7 @@ let state: State = {
     sign: false,
     theme: 'midnight',
     look: null,
+    updates: 'ask',
   },
   projects: [],
   sessions: [],
@@ -138,6 +149,7 @@ let state: State = {
   question: null,
   notice: null,
   awake: false,
+  update: null,
   progress: { done: 0, total: 0 },
 };
 const listeners = new Set<() => void>();

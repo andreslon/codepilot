@@ -80,6 +80,8 @@ export async function boot(): Promise<void> {
   });
   window.studio.on('app.problem', () => notify(i18n.t('error.problem'), true));
   window.studio.on('usage.progress', (progress) => set({ progress }));
+  window.studio.on('update.state', (update) => set({ update }));
+  void call('update.state').then((update) => set({ update }));
   window.studio.on('open.session', ({ id }) => {
     const s = get().sessions.find((x) => x.id === id);
     if (s) void openSession(s);

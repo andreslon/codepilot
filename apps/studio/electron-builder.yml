@@ -16,6 +16,8 @@ files:
   - '!node_modules/node-pty/{deps,src,third_party,scripts}/**/*'
   - '!**/*.pdb'
 asar: true
+# No spaces: GitHub turns them into dots, and the updater would look for a file that is not there.
+artifactName: CodePilot-Studio-${version}-${arch}.${ext}
 # The installed app ignores debug options and checks its own files.
 electronFuses:
   # node-pty starts a helper this way to close a terminal on Windows.
@@ -39,10 +41,9 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   deleteAppDataOnUninstall: false
+  artifactName: CodePilot-Studio-Setup-${version}.${ext}
 mac:
   target: [{ target: dmg, arch: [arm64, x64] }]
-  # The Intel one names its arch too: a Mac with Apple silicon could pick it and run it under Rosetta.
-  artifactName: ${productName}-${version}-${arch}.${ext}
   icon: build/icon.png
   category: public.app-category.developer-tools
 dmg:
@@ -59,7 +60,6 @@ linux:
   target: [AppImage, deb]
   # The name of the package has a slash, which a file name cannot have.
   executableName: codepilot-studio
-  artifactName: ${productName}-${version}-${arch}.${ext}
   # The .deb needs one, and the author has no email.
   maintainer: Andrés Londoño (https://github.com/andreslon)
   icon: build/icon.png
@@ -69,4 +69,8 @@ deb:
   packageName: codepilot-studio
 afterPack: scripts/prebuilds.mjs
 afterAllArtifactBuild: scripts/installers.mjs
-publish: null
+# Where the app looks for new versions. The workflow uploads the files: electron-builder never does.
+publish:
+  provider: github
+  owner: andreslon
+  repo: codepilot
