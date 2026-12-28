@@ -33,6 +33,8 @@
     "problem": "Algo falló dentro de la app. Los detalles están en Configuración > Problemas."
   },
   "nav": {
+    "awake": "Mantener la pantalla encendida, para que el equipo no se bloquee",
+    "awakeOn": "La pantalla sigue encendida. Haz clic para que el equipo pueda bloquearse",
     "projects": "Proyectos",
     "home": "Inicio",
     "parallel": "Sesiones en paralelo",
@@ -524,6 +526,7 @@
     "continue": "Continuar"
   },
   "short": {
+    "awake": "Despierto",
     "parallel": "Paralelo",
     "pulls": "PR",
     "kit": "Skills",

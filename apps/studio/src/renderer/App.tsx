@@ -168,6 +168,7 @@ function Rail() {
   const page = useApp((s) => s.page);
   const editing = useApp((s) => s.editing);
   const wait = useApp((s) => s.sessions.some((x) => x.projectId && x.state === 'waiting'));
+  const awake = useApp((s) => s.awake);
   const id = useScope()?.id;
   return (
     <nav className="rail" aria-label={t('nav.projects')}>
@@ -200,6 +201,14 @@ function Rail() {
         />
       ))}
       <span className="sp" />
+      <RailButton
+        tour="awake"
+        icon="coffee"
+        label={t(awake ? 'nav.awakeOn' : 'nav.awake')}
+        name={t('short.awake')}
+        on={awake}
+        run={() => void attempt(async () => set({ awake: await call('app.awake', { on: !awake }) }))}
+      />
       <RailButton
         tour="settings"
         icon="settings-gear"

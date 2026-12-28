@@ -1,5 +1,17 @@
 /** Entry point: one window, its services and the bridge between them. */
-import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, screen, session, shell } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  net,
+  powerSaveBlocker,
+  protocol,
+  screen,
+  session,
+  shell,
+} from 'electron';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -87,6 +99,20 @@ function openWindow(log: Log, look: Look): BrowserWindow {
   w.on('unresponsive', () => log.write('error', 'window not responding'));
   void w.loadURL(`${ORIGIN}/index.html`);
   return w;
+}
+
+/**
+ * The system itself keeps the screen on, without moving the mouse: no permission is needed, and the
+ * computer can still sleep when the app closes.
+ */
+let blocker: number | null = null;
+function awake(on: boolean): boolean {
+  if (on && blocker === null) blocker = powerSaveBlocker.start('prevent-display-sleep');
+  if (!on && blocker !== null) {
+    powerSaveBlocker.stop(blocker);
+    blocker = null;
+  }
+  return blocker !== null;
 }
 
 /** Without a starting folder, the system opens the one of the last time. */
@@ -222,6 +248,7 @@ async function start(): Promise<void> {
       reveal: (path) => shell.showItemInFolder(path),
       trash: (path) => shell.trashItem(path),
       pick,
+      awake,
       github: {
         client: () => account.client,
         connect: (token) => account.connect(token),

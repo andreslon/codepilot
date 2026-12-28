@@ -88,6 +88,8 @@ export interface State {
   place: { line: number; column: number; language: string } | null;
   question: (Question & { answer: (v: string | null) => void }) | null;
   notice: { text: string; error: boolean } | null;
+  /** The screen stays on. Off each time the app starts. */
+  awake: boolean;
   progress: { done: number; total: number };
 }
 let state: State = {
@@ -135,6 +137,7 @@ let state: State = {
   place: null,
   question: null,
   notice: null,
+  awake: false,
   progress: { done: 0, total: 0 },
 };
 const listeners = new Set<() => void>();

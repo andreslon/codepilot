@@ -33,6 +33,8 @@
     "problem": "Something failed inside the app. The details are in Settings > Problems."
   },
   "nav": {
+    "awake": "Keep the screen on, so the computer does not lock",
+    "awakeOn": "The screen stays on. Click to let the computer lock again",
     "projects": "Projects",
     "home": "Home",
     "parallel": "Parallel sessions",
@@ -524,6 +526,7 @@
     "continue": "Continue"
   },
   "short": {
+    "awake": "Awake",
     "parallel": "Parallel",
     "pulls": "PRs",
     "kit": "Skills",

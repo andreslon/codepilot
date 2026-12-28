@@ -81,6 +81,8 @@ export const INPUTS = {
   'app.reveal': z.object({ path }),
   'app.log': z.object({ level: z.enum(['info', 'warn', 'error']), text: z.string().max(2000) }),
   'app.showLog': none,
+  /** Keeps the screen on, so the computer does not lock while the AI works. */
+  'app.awake': z.object({ on: z.boolean() }),
   'settings.get': none,
   'settings.set': SettingsSchema.partial(),
   'themes.list': none,
@@ -489,6 +491,7 @@ export interface Outputs {
   'app.reveal': void;
   'app.log': void;
   'app.showLog': void;
+  'app.awake': boolean;
   'settings.get': Settings;
   'settings.set': Settings;
   'themes.list': ThemeInfo[];

@@ -18,6 +18,7 @@ export function appCommands(c: Context, g: Guard): Group<'app'> & Group<'setting
     'app.reveal': ({ path }) => system.reveal(g.editable(path)),
     'app.log': ({ level, text }) => system.log.write(level, text),
     'app.showLog': () => system.reveal(system.log.path),
+    'app.awake': ({ on }) => system.awake(on),
     'settings.get': () => store.settings,
     'settings.set': (patch) => {
       const settings = store.setSettings(patch);
