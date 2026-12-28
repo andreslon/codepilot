@@ -12,6 +12,9 @@ import { defaultShell } from '../terminals';
 import { sessionsNow, type Context, type Group } from './context';
 import type { Guard } from './guard';
 
+/** Milliseconds: the least wait, the quiet that means the paste was taken, and the most wait. */
+const SEND = { min: 120, quiet: 250, max: 3000 };
+
 export function sessionCommands(c: Context, g: Guard): Group<'term'> & Group<'ai'> & Group<'sessions'> {
   const { store, terms, usage } = c;
   const record = (id: string) => usage.all().find((r) => r.id === id && !r.parent);
@@ -41,6 +44,14 @@ export function sessionCommands(c: Context, g: Guard): Group<'term'> & Group<'ai
       });
     },
     'term.write': ({ id, data }) => terms.write(id, data),
+    'term.send': async ({ id, text }) => {
+      terms.write(id, pasted(text));
+      // An Enter that arrives while the tool still draws the paste is lost, so wait for its screen to be quiet.
+      const start = Date.now();
+      await sleep(SEND.min);
+      while (terms.quietFor(id) < SEND.quiet && Date.now() - start < SEND.max) await sleep(40);
+      terms.write(id, '\r');
+    },
     'term.resize': ({ id, cols, rows }) => terms.resize(id, cols, rows),
     'term.kill': ({ id }) => terms.kill(id),
     'term.list': () => terms.list(),

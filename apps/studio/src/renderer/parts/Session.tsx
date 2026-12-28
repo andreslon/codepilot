@@ -5,7 +5,6 @@ import { ToolCallCard, ToolCallGroup } from '../affect/tool-call-card';
 import { useTranslation } from 'react-i18next';
 import { reviewOf } from '../../shared/reviews';
 import type { Message, Session } from '../../shared/contract';
-import { pasted } from '../../shared/paste';
 import { call, useLoad } from '../api';
 import i18n from '../i18n';
 import {
@@ -285,9 +284,7 @@ export function SessionView({
     if (s.state === 'waiting') return notify(t('session.permission', { name: aiName(s.ai) }), true);
     const term = s.termId;
     await attempt(async () => {
-      await call('term.write', { id: term, data: pasted(text) });
-      await new Promise((r) => setTimeout(r, 120));
-      await call('term.write', { id: term, data: '\r' });
+      await call('term.send', { id: term, text });
       sent();
     });
   };

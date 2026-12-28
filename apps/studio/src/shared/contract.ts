@@ -189,6 +189,8 @@ export const INPUTS = {
     rows: z.number().int().max(1000),
   }),
   'term.write': z.object({ id, data: z.string().max(1_000_000) }),
+  /** Pastes a message into an AI tool and presses Enter once the tool has taken the paste. */
+  'term.send': z.object({ id, text: z.string().min(1).max(1_000_000) }),
   'term.resize': z.object({
     id,
     cols: z.number().int().min(2).max(1000),
@@ -569,6 +571,7 @@ export interface Outputs {
   'git.sync': string;
   'term.create': TermInfo;
   'term.write': void;
+  'term.send': void;
   'term.resize': void;
   'term.kill': void;
   'term.list': TermInfo[];
