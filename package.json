@@ -1,6 +1,6 @@
 {
   "name": "codepilot",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "private": true,
   "description": "An agentic development environment (ADE): one window for every project and every AI.",
   "author": "Andrés Londoño (https://github.com/andreslon)",

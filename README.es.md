@@ -33,7 +33,7 @@ bun install
 bun run dev
 ```
 
-`bun run dist` crea un instalador para tu sistema en `installers/`. `bun scripts/screenshots.mjs` en `apps/studio` toma las imágenes de esta página con espacios y sesiones inventados. Un tag como `v0.2.5` hace que el workflow `Installers` cree los de macOS, Windows y Linux y los publique en un release de GitHub. No están firmados, así que el sistema te avisa la primera vez.
+`bun run dist` crea un instalador para tu sistema en `installers/`. `bun scripts/screenshots.mjs` en `apps/studio` toma las imágenes de esta página con espacios y sesiones inventados. Un tag como `v0.2.6` hace que el workflow `Installers` cree los de macOS, Windows y Linux y los publique en un release de GitHub. No están firmados, así que el sistema te avisa la primera vez.
 
 ## Qué puedes hacer
 

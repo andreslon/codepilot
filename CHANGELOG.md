@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-28
+
+### Fixed
+
+- Resuming a session from the conversation sends the message. Before, it waited for a second Enter.
+- Pictures paste into AI tools in terminals, which show them as [Image #1]. On macOS, Ctrl+V reaches the tool again.
+- The notice of a new version looks like the other notices.
+
+### Changed
+
+- Links open in the browser without asking.
+
 ## [0.2.5] - 2026-12-28
 
 ### Fixed
