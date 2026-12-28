@@ -35,7 +35,7 @@ What every change follows. CI checks what a machine can check.
 - The violet accent is for the main action, the selection and states.
 - Every list has loading, empty and error states. An empty state says what to do next.
 - Design each view for hundreds of projects: search, recent first, limits.
-- Never open a dialog of the system or of the browser: use `ask`, `pick` and `notify`. `title` and `required` already have the look of the app.
+- Folders and files are chosen in the dialog of the system, with `fs.pick`. Every other dialog is ours: use `ask` and `notify`, never the ones of the system or the browser. `title` and `required` already have the look of the app.
 - Text contrast is at least 4.5:1. Focus is visible, Escape closes dialogs, and `prefers-reduced-motion` is respected.
 - Every page is about the project chosen in the top bar, or about all of them. Read it with `useScope`; never add another project selector to a page.
 - Buttons, fields, selects, switches, badges and tool cards come from `renderer/affect` (affectUI, MIT, copied from commit `7d3bca6`), through `parts/ui.tsx` when it has a wrapper. Their colors are the `--aui-*` variables at the end of `styles.css`.
@@ -53,7 +53,7 @@ What every change follows. CI checks what a machine can check.
 ## Security
 
 - Validate every command in `INPUTS` (`src/shared/contract.ts`). Check paths with `inside` or `editable` before touching the disk.
-- Only the commands that add things look outside the projects, after the person chooses a folder: `fs.browse`, `fs.makeFolder`, `projects.scan`, `projects.inspect`, `projects.clone`, `projects.importWorkspace` and `kit.add`. Do not add others without a reason.
+- Only the commands that add things look outside the projects, after the person chooses a folder: `projects.scan`, `projects.inspect`, `projects.clone`, `projects.importWorkspace` and `kit.add`. Do not add others without a reason.
 - Keep `contextIsolation`, the sandbox and the strict content security policy. No inline scripts.
 - Encrypt tokens with the system. Never send them to the interface, log them or read them from git credentials.
 - Run git and AI tools with an argument list, never with a shell string built from input.

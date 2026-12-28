@@ -59,8 +59,8 @@ Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files
 - `paths.ts` compares and shows paths. `shortcuts.ts` has every shortcut in one table.
 - `themes.ts` has the themes and turns one of VS Code into ours. `look.ts` puts it on the variables, the editor and the terminals. A test checks that every theme can be read.
 - `parts/Tour.tsx` is the guided tour. A step names the part of the window it lights, so a new page needs one step and its two texts.
-- `main/folders.ts` lists folders for the picker of the app (`parts/Picker.tsx`). It is the only reading outside the projects, and it gives names, never contents.
-- `ask`, `pick` and `notify` in `state/messages.ts` are the only dialogs. `parts/Bubbles.tsx` draws every `title` and the errors of the forms. Monaco and the terminal use them too, and `log.ts` stops `alert`, `confirm` and `prompt`.
+- `fs.pick` opens the dialog of the system to choose folders or a workspace file. The interface cannot list the disk outside the projects.
+- `ask` and `notify` in `state/messages.ts` are the only other dialogs. `parts/Bubbles.tsx` draws every `title` and the errors of the forms. Monaco and the terminal use them too, and `log.ts` stops `alert`, `confirm` and `prompt`.
 - `reposIn` in `main/projects.ts` says where git works in a folder: the folder, or the repositories inside it. The interface reads it with `useRepos`.
 - `shared/signature.ts` removes the lines where an AI names itself, and `main/ai.ts` starts Claude Code with that turned off.
 - `renderer/affect` holds components copied from [affectUI](https://github.com/flohoeller/affectui) (MIT, commit `7d3bca6`, licence in the folder). Most of the app uses them through `parts/ui.tsx`. They take their colors from the `--aui-*` variables in `styles.css`.

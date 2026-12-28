@@ -17,6 +17,8 @@ export interface System {
   reveal: (path: string) => void;
   log: Log;
   trash: (path: string) => Promise<void>;
+  /** The dialog of the system to choose folders or a file. */
+  pick: (o: Input<'fs.pick'>) => Promise<string[]>;
   /** Colors of the window itself. */
   look: (colors: Look) => void;
   github: {

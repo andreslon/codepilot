@@ -44,16 +44,6 @@ export interface Question {
   value?: string;
   label?: string;
 }
-/** What the picker is open for. Without a choice, the answer is an empty list. */
-export interface Picking {
-  title: string;
-  /** Text of the button, when it does more than choosing the folder. */
-  yes?: string | undefined;
-  many?: boolean;
-  /** Present when it asks for a file. */
-  extension?: 'code-workspace';
-  answer: (paths: string[]) => void;
-}
 export interface State {
   ready: boolean;
   help: 'tour' | 'keys' | null;
@@ -97,7 +87,6 @@ export interface State {
   /** Where the cursor is, in the editor in use. */
   place: { line: number; column: number; language: string } | null;
   question: (Question & { answer: (v: string | null) => void }) | null;
-  picking: Picking | null;
   notice: { text: string; error: boolean } | null;
   progress: { done: number; total: number };
 }
@@ -145,7 +134,6 @@ let state: State = {
   reveal: null,
   place: null,
   question: null,
-  picking: null,
   notice: null,
   progress: { done: 0, total: 0 },
 };

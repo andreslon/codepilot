@@ -646,26 +646,6 @@
     "bad": "Este valor no es válido.",
     "yes": "Continuar"
   },
-  "picker": {
-    "up": "Subir una carpeta",
-    "path": "Ruta de la carpeta",
-    "go": "Ir",
-    "places": "Lugares",
-    "home": "Personal",
-    "filter": "Filtrar por nombre",
-    "use": "Usar {{name}}",
-    "useMany_one": "Usar {{count}} carpeta",
-    "useMany_other": "Usar {{count}} carpetas",
-    "empty": "No hay carpetas aquí.",
-    "noMatch": "Nada con ese nombre.",
-    "more_one": "{{count}} más. Filtra para encontrarla.",
-    "more_other": "{{count}} más. Filtra para encontrarlas.",
-    "hint": {
-      "one": "Entra en la carpeta que quieres usar.",
-      "many": "Marca varias, o entra en la que quieres usar.",
-      "file": "Elige un archivo .code-workspace."
-    }
-  },
   "scope": {
     "all": "Todos los proyectos",
     "allHint": "Todo junto",

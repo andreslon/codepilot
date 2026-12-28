@@ -7,19 +7,7 @@ import { Badge } from '../affect/badge';
 import { useTranslation } from 'react-i18next';
 import { INPUTS, type AiId, type FolderInfo } from '../../shared/contract';
 import { call, useLoad } from '../api';
-import {
-  ask,
-  attempt,
-  dropProject,
-  get,
-  goto,
-  notify,
-  openProject,
-  pick,
-  set,
-  unsavedIn,
-  useApp,
-} from '../state';
+import { ask, attempt, dropProject, get, goto, notify, openProject, set, unsavedIn, useApp } from '../state';
 import { baseName, samePath as same } from '../paths';
 import { Button, H2, Icon, IconButton, Skeleton, cx, AiMark, SearchField } from '../parts/ui';
 
@@ -149,7 +137,7 @@ export function ProjectForm({ id }: { id: string }) {
       <p className="mut">{t('project.intro')}</p>
       <div className="srcs">
         {source('folder-opened', t('project.openFolder'), t('project.openFolderText'), async () =>
-          add(await pick({ title: t('project.openFolder'), many: true })),
+          add(await call('fs.pick', { title: t('project.openFolder'), many: true })),
         )}
         {source('repo-clone', t('project.clone'), t('project.cloneText'), async () => {
           const typed = await ask({
@@ -164,15 +152,18 @@ export function ProjectForm({ id }: { id: string }) {
           const address = /^[\w.-]+\/[\w.-]+$/.test(url) ? `https://github.com/${url}` : url;
           if (!INPUTS['projects.clone'].safeParse({ url: address }).success)
             return notify(t('project.cloneBad'), true);
-          const [parent] = await pick({ title: t('project.cloneWhere'), yes: t('project.cloneHere') });
+          const [parent] = await call('fs.pick', {
+            title: t('project.cloneWhere'),
+            yes: t('project.cloneHere'),
+          });
           if (parent) add([await call('projects.clone', { url: address, parent })]);
         })}
         {source('repo', t('project.scan'), t('project.scanText'), async () => {
-          const [root] = await pick({ title: t('project.scan') });
+          const [root] = await call('fs.pick', { title: t('project.scan') });
           if (root) setScan(await call('projects.scan', { root }));
         })}
         {source('file-code', t('project.import'), t('project.importText'), async () => {
-          const [file] = await pick({ title: t('project.import'), extension: 'code-workspace' });
+          const [file] = await call('fs.pick', { title: t('project.import'), extension: 'code-workspace' });
           if (!file) return;
           const w = await call('projects.importWorkspace', { file });
           add(w.folders);

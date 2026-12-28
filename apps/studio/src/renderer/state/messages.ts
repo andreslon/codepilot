@@ -1,7 +1,7 @@
-/** Notices, questions and the picker: the only dialogs of the app. */
+/** Notices and questions: the only dialogs of the app, besides the one of the system that chooses folders. */
 import { ApiError } from '../api';
 import i18n from '../i18n';
-import { get, set, type Picking, type Question } from './store';
+import { get, set, type Question } from './store';
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 export function notify(text: string, error = false): void {
@@ -36,21 +36,6 @@ export function ask(q: Question): Promise<string | null> {
         answer: (v) => {
           set({ question: null });
           resolve(v);
-        },
-      },
-    }),
-  );
-}
-
-export function pick(o: Omit<Picking, 'answer'>): Promise<string[]> {
-  get().picking?.answer([]);
-  return new Promise((resolve) =>
-    set({
-      picking: {
-        ...o,
-        answer: (paths) => {
-          set({ picking: null });
-          resolve(paths);
         },
       },
     }),

@@ -2523,65 +2523,6 @@ button.tag:hover {
 .ask-form > .check {
   margin-top: 12px;
 }
-.picker {
-  width: min(760px, 94vw);
-}
-.picker > div {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  height: min(560px, 82vh);
-  padding: 16px 18px;
-}
-.picker > div > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.picker .btns,
-.picker h2 {
-  margin: 0;
-}
-.browse {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: 12px;
-  flex: 1;
-  min-height: 0;
-}
-.browse > nav {
-  overflow: auto;
-}
-.browse .row {
-  min-height: 30px;
-  border-radius: 6px;
-}
-.found {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-}
-.found > .rows {
-  flex: 1;
-  overflow: auto;
-  border: 1px solid var(--ln);
-  border-radius: 8px;
-  padding: 4px;
-}
-.enter {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 30px;
-}
-@media (max-width: 640px) {
-  .browse {
-    grid-template-columns: 120px minmax(0, 1fr);
-  }
-}
 .keys {
   max-height: 60vh;
   overflow: auto;

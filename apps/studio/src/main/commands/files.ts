@@ -1,20 +1,13 @@
-/** Files of the projects, and the folders for the picker. */
-import { homedir } from 'node:os';
+/** Files of the projects, and the dialog to choose folders. */
 import * as files from '../files';
-import * as disk from '../folders';
 
 import type { Context, Group } from './context';
 import type { Guard } from './guard';
 
 export function fileCommands(c: Context, g: Guard): Group<'fs'> {
-  const { store, system } = c;
+  const { system } = c;
   return {
-    // The person can choose any folder, so these two look outside the projects. They only give names.
-    'fs.browse': async ({ path, extension }) => {
-      const jump = await disk.places(store.projects.flatMap((p) => p.folders));
-      return { ...(await disk.browse(path ?? jump[0]?.path ?? homedir(), extension)), places: jump };
-    },
-    'fs.makeFolder': ({ parent, name }) => disk.makeFolder(parent, name),
+    'fs.pick': (o) => system.pick(o),
     'fs.list': ({ path }) => files.list(g.inside(path)),
     'fs.read': ({ path }) => files.read(g.editable(path)),
     'fs.write': ({ path, text, mtime }) => files.write(g.editable(path), text, mtime),

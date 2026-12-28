@@ -101,16 +101,13 @@ export const INPUTS = {
   'projects.suggest': none,
   /** Reports changes in the folders of a project from now on. */
   'projects.watch': z.object({ id }),
-  /** For the picker: names of folders anywhere, and of files only with an extension. */
-  'fs.browse': z.object({ path: path.nullable(), extension: z.enum(['code-workspace']).nullable() }),
-  'fs.makeFolder': z.object({
-    parent: path,
-    name: z
-      .string()
-      .trim()
-      .min(1)
-      .max(200)
-      .regex(/^[^\\/:*?"<>|]+$/),
+  /** Opens the dialog of the system to choose folders, or a file with this extension. */
+  'fs.pick': z.object({
+    title: z.string().max(200),
+    /** Text of the button, when it does more than choosing. */
+    yes: z.string().max(80).optional(),
+    many: z.boolean().optional(),
+    extension: z.enum(['code-workspace']).optional(),
   }),
   'fs.list': z.object({ path }),
   'fs.read': z.object({ path }),
@@ -430,18 +427,6 @@ export interface Stash {
   subject: string;
   at: number;
 }
-/** Where the picker can jump to. `work` holds projects of the person. */
-export interface Place {
-  kind: 'work' | 'home' | 'folder' | 'disk';
-  path: string;
-}
-export interface FolderView {
-  path: string;
-  parent: string | null;
-  folders: { name: string; path: string; isRepo: boolean }[];
-  files: { name: string; path: string }[];
-  places: Place[];
-}
 export interface PullRow {
   repo: string;
   number: number;
@@ -514,8 +499,8 @@ export interface Outputs {
   'projects.inspect': FolderInfo[];
   'projects.suggest': Suggestion[];
   'projects.watch': void;
-  'fs.browse': FolderView;
-  'fs.makeFolder': string;
+  /** Empty when the person cancels. */
+  'fs.pick': string[];
   'fs.list': DirEntry[];
   'fs.read': FileContent;
   'fs.write': { mtime: number };

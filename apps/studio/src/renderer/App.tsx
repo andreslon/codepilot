@@ -9,7 +9,6 @@ import { Palette } from './parts/Palette';
 import { Sash } from './parts/Sash';
 import { Side } from './parts/Side';
 import { Bubbles } from './parts/Bubbles';
-import { Picker } from './parts/Picker';
 import { Shortcuts } from './parts/Shortcuts';
 import { Panel } from './parts/Terminal';
 import { Tour } from './parts/Tour';
@@ -580,7 +579,6 @@ export function App() {
       {palette && <Palette key={palette} mode={palette} />}
       {help === 'tour' && welcomed && <Tour />}
       {help === 'keys' && <Shortcuts />}
-      <Picker />
       <QuestionDialog />
       <ContextMenu />
       <Notice />

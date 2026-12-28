@@ -646,26 +646,6 @@
     "bad": "This value is not valid.",
     "yes": "Continue"
   },
-  "picker": {
-    "up": "Go up one folder",
-    "path": "Path of the folder",
-    "go": "Go",
-    "places": "Places",
-    "home": "Home",
-    "filter": "Filter by name",
-    "use": "Use {{name}}",
-    "useMany_one": "Use {{count}} folder",
-    "useMany_other": "Use {{count}} folders",
-    "empty": "No folders here.",
-    "noMatch": "Nothing with that name.",
-    "more_one": "{{count}} more. Filter to find it.",
-    "more_other": "{{count}} more. Filter to find them.",
-    "hint": {
-      "one": "Open the folder you want to use.",
-      "many": "Check several, or open the one you want to use.",
-      "file": "Choose a .code-workspace file."
-    }
-  },
   "scope": {
     "all": "All projects",
     "allHint": "Everything together",

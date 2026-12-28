@@ -8,18 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { About } from './Home';
 import { KIT_TYPES, type KitItem, type KitType, type Project } from '../../shared/contract';
 import { call, useLoad } from '../api';
-import {
-  pick,
-  ask,
-  attempt,
-  notify,
-  openFile,
-  preferredAi,
-  set,
-  startSession,
-  useApp,
-  useScope,
-} from '../state';
+import { ask, attempt, notify, openFile, preferredAi, set, startSession, useApp, useScope } from '../state';
 import { baseName } from '../paths';
 import {
   AiMark,
@@ -297,7 +286,7 @@ function KitOf({ project }: { project: Project }) {
   const add = (folder: string | null) =>
     attempt(async () => {
       const ai = preferredAi(project) === 'codex' ? 'codex' : 'claude';
-      const [from] = await pick({ title: t('kit.addSkills') });
+      const [from] = await call('fs.pick', { title: t('kit.addSkills') });
       if (!from) return;
       const made = await call('kit.add', { projectId: project.id, folder, ai, from });
       if (made.length) notify(t('kit.added', { count: made.length }));

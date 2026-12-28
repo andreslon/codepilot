@@ -1,10 +1,10 @@
 /** Entry point: one window, its services and the bridge between them. */
-import { app, BrowserWindow, ipcMain, Menu, net, protocol, screen, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, screen, session, shell } from 'electron';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { INPUTS, type Command, type Events, type Result } from '../shared/contract';
+import { INPUTS, type Command, type Events, type Input, type Result } from '../shared/contract';
 import en from '../renderer/i18n/en.json';
 import es from '../renderer/i18n/es.json';
 import { Account } from './account';
@@ -22,8 +22,8 @@ import { Watchers } from './watchers';
 import { MIN, placeWindow, readWindow, saveWindow } from './window';
 
 const ORIGIN = 'app://studio';
-/** Too frequent to record. */
-const QUIET = new Set<Command>(['app.log', 'term.write', 'term.resize']);
+/** Too frequent to record, or as slow as the person who chooses. */
+const QUIET = new Set<Command>(['app.log', 'term.write', 'term.resize', 'fs.pick']);
 const TEXT = { en: en.system, es: es.system };
 
 // Windows looks for programs in the current folder first, which here is a repository of anyone.
@@ -86,6 +86,24 @@ function openWindow(log: Log, look: Look): BrowserWindow {
   w.on('unresponsive', () => log.write('error', 'window not responding'));
   void w.loadURL(`${ORIGIN}/index.html`);
   return w;
+}
+
+/** Without a starting folder, the system opens the one of the last time. */
+async function pick({ title, yes, many, extension }: Input<'fs.pick'>): Promise<string[]> {
+  if (!win) return [];
+  const { filePaths } = await dialog.showOpenDialog(win, {
+    title,
+    // macOS does not show the title.
+    message: title,
+    ...(yes ? { buttonLabel: yes } : {}),
+    ...(extension ? { filters: [{ name: `*.${extension}`, extensions: [extension] }] } : {}),
+    properties: [
+      extension ? 'openFile' : 'openDirectory',
+      ...(many ? (['multiSelections'] as const) : []),
+      ...(extension ? [] : (['createDirectory'] as const)),
+    ],
+  });
+  return filePaths;
 }
 
 async function start(): Promise<void> {
@@ -201,6 +219,7 @@ async function start(): Promise<void> {
       log,
       reveal: (path) => shell.showItemInFolder(path),
       trash: (path) => shell.trashItem(path),
+      pick,
       github: {
         client: () => account.client,
         connect: (token) => account.connect(token),
