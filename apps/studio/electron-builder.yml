@@ -41,6 +41,8 @@ nsis:
   deleteAppDataOnUninstall: false
 mac:
   target: [{ target: dmg, arch: [arm64, x64] }]
+  # The Intel one names its arch too: a Mac with Apple silicon could pick it and run it under Rosetta.
+  artifactName: ${productName}-${version}-${arch}.${ext}
   icon: build/icon.png
   category: public.app-category.developer-tools
 linux:
