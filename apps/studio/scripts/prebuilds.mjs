@@ -21,5 +21,6 @@ export default function prebuilds({ appOutDir, electronPlatformName, arch, packa
     name === 'universal' ? d.startsWith(`${electronPlatformName}-`) : d === `${electronPlatformName}-${name}`;
   for (const d of readdirSync(dir)) if (!keep(d)) rmSync(join(dir, d), { recursive: true, force: true });
   // Linux has no prebuilt binary: node-pty compiles its own in build/.
-  if (electronPlatformName !== 'linux' && !readdirSync(dir).length) throw new Error(`node-pty has no binary for ${electronPlatformName}-${name}`);
+  if (electronPlatformName !== 'linux' && !readdirSync(dir).length)
+    throw new Error(`node-pty has no binary for ${electronPlatformName}-${name}`);
 }
