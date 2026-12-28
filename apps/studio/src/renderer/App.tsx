@@ -557,6 +557,12 @@ export function App() {
           {welcomed && inProject && (
             <>
               <IconButton
+                icon="terminal"
+                label={`${t('term.new')} (${keys('J')})`}
+                onClick={() => void newTerminal()}
+              />
+              <span className="tools-sep" />
+              <IconButton
                 icon="layout-sidebar-left"
                 label={t('nav.sidebar')}
                 on={layout[0] === '1'}
