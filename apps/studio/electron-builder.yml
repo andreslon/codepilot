@@ -59,10 +59,14 @@ linux:
   target: [AppImage, deb]
   # The name of the package has a slash, which a file name cannot have.
   executableName: codepilot-studio
+  artifactName: ${productName}-${version}-${arch}.${ext}
   # The .deb needs one, and the author has no email.
   maintainer: Andrés Londoño (https://github.com/andreslon)
   icon: build/icon.png
   category: Development
+deb:
+  # Same reason: the .deb is named after the package.
+  packageName: codepilot-studio
 afterPack: scripts/prebuilds.mjs
 afterAllArtifactBuild: scripts/installers.mjs
 publish: null
