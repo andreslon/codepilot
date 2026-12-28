@@ -2644,10 +2644,16 @@ button.tag:hover {
 .ui-buttonc.full {
   width: 100%;
 }
-.ui-buttonc__icon .codicon,
+/* Each icon takes the size of the box its component gives it: the global 16px is cut by smaller boxes. */
+.ui-buttonc__icon .codicon {
+  font-size: var(--icon) !important;
+}
 .ui-icbc__icon .codicon,
 .ui-selc__icon .codicon {
   font-size: 16px;
+}
+.ui-bdgc__icon .codicon {
+  font-size: var(--mark) !important;
 }
 .ui-icbc.wide {
   width: auto;
@@ -2749,6 +2755,11 @@ form > .ui-tfc + .ui-tac {
 }
 .ui-segc + p {
   margin-top: 10px;
+}
+/* The same for the icons of a switch. */
+.ui-segc__icon .codicon {
+  font-size: var(--ui-segc-icon) !important;
+  line-height: 1;
 }
 .form2 + .btns {
   margin-top: 18px;
