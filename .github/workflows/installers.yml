@@ -41,7 +41,9 @@ jobs:
         shell: bash
         run: test "v$(jq -r .version apps/studio/package.json)" = "$GITHUB_REF_NAME"
       - run: bun ci
-      - run: bun run dist
+      # Apple silicon runs no app without a signature: with no certificate, it is signed ad hoc.
+      # The hardened runtime would then refuse the libraries of the app itself.
+      - run: bun run dist ${{ runner.os == 'macOS' && '-c.mac.identity=- -c.mac.hardenedRuntime=false' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installers-${{ matrix.name }}

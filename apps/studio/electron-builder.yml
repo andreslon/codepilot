@@ -57,6 +57,8 @@ dmg:
     - { x: 410, y: 600, type: file, name: .VolumeIcon.icns, path: build/icon.icns }
 linux:
   target: [AppImage, deb]
+  # The name of the package has a slash, which a file name cannot have.
+  executableName: codepilot-studio
   # The .deb needs one, and the author has no email.
   maintainer: Andrés Londoño (https://github.com/andreslon)
   icon: build/icon.png
