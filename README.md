@@ -33,7 +33,7 @@ bun install
 bun run dev
 ```
 
-`bun run dist` creates an installer for your system in `installers/`. `bun scripts/screenshots.mjs` in `apps/studio` takes the pictures of this page with made-up spaces and sessions. A tag like `v0.2.4` makes the `Installers` workflow build the ones of macOS, Windows and Linux and publish them in a GitHub release. They are not signed, so the system warns you the first time.
+`bun run dist` creates an installer for your system in `installers/`. `bun scripts/screenshots.mjs` in `apps/studio` takes the pictures of this page with made-up spaces and sessions. A tag like `v0.2.5` makes the `Installers` workflow build the ones of macOS, Windows and Linux and publish them in a GitHub release. They are not signed, so the system warns you the first time.
 
 ## What you can do
 

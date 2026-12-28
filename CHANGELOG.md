@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-28
+
+### Fixed
+
+- A message sent from the conversation is no longer lost: Enter waits until the AI tool has taken the paste.
+- On macOS, Cmd+Backspace, Option+Backspace and Cmd or Option with the arrows edit the line in terminals.
+
+### Changed
+
+- The release lists the installer for each system, and no longer carries files that macOS never reads.
+
 ## [0.2.4] - 2026-12-28
 
 ### Added
