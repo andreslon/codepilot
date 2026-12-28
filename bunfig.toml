@@ -1,0 +1,51 @@
+[install]
+# electron-builder copies packages from one folder.
+linker = "hoisted"
+
+[test]
+timeout = 20000
+pathIgnorePatterns = ["**/dist/**", "**/release/**"]
+
+[fmt]
+printWidth = 110
+semi = true
+singleQuote = true
+trailingComma = "all"
+
+[lint]
+# Forgotten promises, and values that lost their type.
+typeAware = true
+maxWarnings = 0
+reportUnusedDisableDirectives = "error"
+
+[lint.rules]
+eqeqeq = "error"
+no-nested-ternary = "error"
+"@typescript-eslint/no-require-imports" = "error"
+no-console = ["error", { allow = ["warn", "error"] }]
+"@typescript-eslint/no-unused-vars" = ["error", { argsIgnorePattern = "^_", varsIgnorePattern = "^_" }]
+"@typescript-eslint/no-misused-promises" = ["error", { checksVoidReturn = { attributes = false } }]
+
+[[lint.overrides]]
+files = ["**/renderer/**/*.ts", "**/renderer/**/*.tsx"]
+
+[lint.overrides.rules]
+# `ask`, `pick` and `notify` do it with the look of the app.
+no-alert = "error"
+"react-hooks/rules-of-hooks" = "error"
+"react-hooks/exhaustive-deps" = "error"
+# React runs what an effect returns. Browser functions can start to return something, as `scrollIntoView` did.
+no-restricted-syntax = [
+  "error",
+  { selector = "CallExpression[callee.name='useEffect'] > ArrowFunctionExpression[expression=true][body.operator!='void']", message = "Use braces or `void`: the effect must not return this value." },
+]
+
+# Components of affectUI, kept close to the original. Its habits differ, its types are checked the same.
+[[lint.overrides]]
+files = ["**/renderer/affect/**"]
+
+[lint.overrides.rules]
+eqeqeq = "off"
+no-nested-ternary = "off"
+no-restricted-syntax = "off"
+"react-hooks/exhaustive-deps" = "off"

@@ -1,0 +1,30 @@
+/** The app itself, its settings and themes. */
+import { homedir } from 'node:os';
+import { listThemes, readTheme } from '../themes';
+
+import type { Context, Group } from './context';
+import type { Guard } from './guard';
+
+export function appCommands(c: Context, g: Guard): Group<'app'> & Group<'settings'> & Group<'themes'> {
+  const { store, system } = c;
+  return {
+    'app.info': () => ({
+      language: system.language(),
+      platform: process.platform,
+      version: system.version,
+      home: homedir(),
+    }),
+    'app.openExternal': ({ url }) => system.openExternal(url),
+    'app.reveal': ({ path }) => system.reveal(g.editable(path)),
+    'app.log': ({ level, text }) => system.log.write(level, text),
+    'app.showLog': () => system.reveal(system.log.path),
+    'settings.get': () => store.settings,
+    'settings.set': (patch) => {
+      const settings = store.setSettings(patch);
+      if (patch.look) system.look(patch.look);
+      return settings;
+    },
+    'themes.list': () => listThemes(),
+    'themes.read': ({ id }) => readTheme(id),
+  };
+}

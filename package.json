@@ -1,0 +1,41 @@
+{
+  "name": "codepilot",
+  "version": "0.2.0",
+  "private": true,
+  "description": "One desktop window to work on every project with the AI you prefer.",
+  "author": "Andrés Londoño (https://github.com/andreslon)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/studio dev",
+    "build": "bun run --cwd apps/studio build",
+    "pack": "bun run --cwd apps/studio pack",
+    "dist": "bun run --cwd apps/studio dist",
+    "verify": "bun check && bun lint && bun fmt --check && bun test && bun run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "bun-types": "^1.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andreslon/codepilot.git"
+  },
+  "bugs": "https://github.com/andreslon/codepilot/issues",
+  "overrides": {
+    "monaco-editor": {
+      "dompurify": "^3.5.2"
+    }
+  },
+  "packageManager": "bun@1.5.0",
+  "trustedDependencies": [
+    "esbuild",
+    "node-pty"
+  ]
+}

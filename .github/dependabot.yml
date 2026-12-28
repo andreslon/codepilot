@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      # It follows the Node inside Electron.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    groups:
+      types:
+        patterns: ['@types/*']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
