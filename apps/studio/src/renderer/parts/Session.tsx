@@ -267,16 +267,8 @@ export function SessionView({
     if (!text) return;
     // What the person writes meanwhile stays.
     const sent = () => setDraft((now) => (now.trim() === text ? '' : now));
+    // Writing to a session that is not running is asking to continue it.
     if (!s.termId) {
-      if (
-        s.state === 'elsewhere' &&
-        (await ask({
-          title: t('session.continue'),
-          text: t('session.continueElsewhere'),
-          yes: t('session.continue'),
-        })) === null
-      )
-        return;
       if (await resume(text)) sent();
       return;
     }

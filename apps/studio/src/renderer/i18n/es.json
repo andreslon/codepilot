@@ -158,7 +158,6 @@
     "chat": "Conversación",
     "terminal": "Terminal",
     "continue": "Continuar sesión",
-    "continueElsewhere": "Esta sesión está abierta en otra ventana. Continúala aquí solo si la cerraste allá.",
     "placeholder": "Pide un cambio. Enter envía, Shift+Enter agrega una línea.",
     "send": "Enviar",
     "stop": "Terminar sesión",

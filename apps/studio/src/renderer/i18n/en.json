@@ -158,7 +158,6 @@
     "chat": "Conversation",
     "terminal": "Terminal",
     "continue": "Continue session",
-    "continueElsewhere": "This session is open in another window. Continue it here only if you closed it there.",
     "placeholder": "Ask for a change. Enter sends, Shift+Enter adds a line.",
     "send": "Send",
     "stop": "End session",
