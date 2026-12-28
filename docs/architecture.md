@@ -1,6 +1,6 @@
 # Architecture
 
-CodePilot is an Electron app. All the code is in `apps/studio`.
+CodePilot is an agentic development environment built with Electron. All the code is in `apps/studio`.
 
 ```mermaid
 flowchart LR

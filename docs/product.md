@@ -2,7 +2,7 @@
 
 ## In one sentence
 
-One desktop app that replaces having many VS Code windows open, and a way of working with AI.
+An agentic development environment (ADE): one window for every project and every AI. It replaces having many VS Code windows open, and puts the AI agents at the center, with the editor, the terminal and git at hand to check their work.
 
 ## Who it is for
 

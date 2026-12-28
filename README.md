@@ -1,6 +1,8 @@
 # CodePilot
 
-One desktop window to work on all your projects with the AI you prefer: code, AI sessions, git, pull requests, skills and usage.
+**An agentic development environment (ADE).** One window for every project and every AI: code, AI sessions, git, pull requests, skills and usage.
+
+An IDE puts the editor at the center. An ADE puts the AI agents there: you start, follow and review their sessions across all your projects, and the editor, the terminal and git are at hand to check and finish their work.
 
 Windows, macOS and Linux. English and Spanish. Free and open source. [Leer en español](README.es.md).
 
@@ -8,7 +10,19 @@ Windows, macOS and Linux. English and Spanish. Free and open source. [Leer en es
 
 > CodePilot is young (0.2). It is tested by hand on Windows and macOS. Linux installers are built on every release, but nobody has tested them by hand yet: reports are welcome.
 
-## Start
+## Download
+
+Get the installer for your system from the [latest release](https://github.com/andreslon/codepilot/releases/latest):
+
+| System  | File                                                 |
+| ------- | ---------------------------------------------------- |
+| macOS   | `-arm64.dmg` for Apple silicon, `-x64.dmg` for Intel |
+| Windows | `.exe`                                               |
+| Linux   | `.AppImage`, or `.deb` for Debian and Ubuntu         |
+
+The installers are not signed yet. On macOS, allow the app in System Settings > Privacy & Security the first time. On Windows, SmartScreen asks you to confirm.
+
+## Run from the source
 
 You need [Bun](https://bun.com) 1.5+ and git 2.31+, and at least one AI tool: Claude Code, Codex, Gemini CLI, GitHub Copilot CLI or OpenCode.
 
@@ -19,7 +33,7 @@ bun install
 bun run dev
 ```
 
-`bun run dist` creates an installer for your system in `installers/`. A tag like `v0.2.2` makes the `Installers` workflow build the ones of macOS, Windows and Linux and publish them in a GitHub release. They are not signed, so the system warns you the first time.
+`bun run dist` creates an installer for your system in `installers/`. A tag like `v0.2.3` makes the `Installers` workflow build the ones of macOS, Windows and Linux and publish them in a GitHub release. They are not signed, so the system warns you the first time.
 
 ## What you can do
 

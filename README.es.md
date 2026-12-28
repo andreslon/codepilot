@@ -1,6 +1,8 @@
 # CodePilot
 
-Una sola ventana de escritorio para trabajar en todos tus proyectos con la IA que prefieras: código, sesiones de IA, git, pull requests, skills y uso.
+**Un entorno de desarrollo agéntico (ADE).** Una ventana para todos tus proyectos y todas tus IA: código, sesiones de IA, git, pull requests, skills y uso.
+
+Un IDE pone el editor en el centro. Un ADE pone ahí a los agentes de IA: inicias, sigues y revisas sus sesiones en todos tus proyectos, y el editor, la terminal y git están a mano para revisar y terminar su trabajo.
 
 Windows, macOS y Linux. Español e inglés. Libre y de código abierto. [Read in English](README.md).
 
@@ -8,7 +10,19 @@ Windows, macOS y Linux. Español e inglés. Libre y de código abierto. [Read in
 
 > CodePilot es joven (0.2). Se prueba a mano en Windows y macOS. Los instaladores de Linux se crean en cada release, pero nadie los ha probado a mano aún: cuéntanos cómo te va.
 
-## Empezar
+## Descargar
+
+Baja el instalador para tu sistema del [último release](https://github.com/andreslon/codepilot/releases/latest):
+
+| Sistema | Archivo                                                |
+| ------- | ------------------------------------------------------ |
+| macOS   | `-arm64.dmg` para Apple silicon, `-x64.dmg` para Intel |
+| Windows | `.exe`                                                 |
+| Linux   | `.AppImage`, o `.deb` para Debian y Ubuntu             |
+
+Los instaladores aún no están firmados. En macOS, permite la app en Configuración del Sistema > Privacidad y seguridad la primera vez. En Windows, SmartScreen te pide confirmar.
+
+## Ejecutar desde el código
 
 Necesitas [Bun](https://bun.com) 1.5+ y git 2.31+, y al menos una herramienta de IA: Claude Code, Codex, Gemini CLI, GitHub Copilot CLI u OpenCode.
 
@@ -19,7 +33,7 @@ bun install
 bun run dev
 ```
 
-`bun run dist` crea un instalador para tu sistema en `installers/`. Un tag como `v0.2.2` hace que el workflow `Installers` cree los de macOS, Windows y Linux y los publique en un release de GitHub. No están firmados, así que el sistema te avisa la primera vez.
+`bun run dist` crea un instalador para tu sistema en `installers/`. Un tag como `v0.2.3` hace que el workflow `Installers` cree los de macOS, Windows y Linux y los publique en un release de GitHub. No están firmados, así que el sistema te avisa la primera vez.
 
 ## Qué puedes hacer
 
