@@ -49,5 +49,6 @@ linux:
   target: [AppImage, deb]
   icon: build/icon.png
   category: Development
+afterPack: scripts/prebuilds.mjs
 afterAllArtifactBuild: scripts/installers.mjs
 publish: null
