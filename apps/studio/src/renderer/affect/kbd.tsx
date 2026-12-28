@@ -1,5 +1,3 @@
-'use client';
-
 import { useSyncExternalStore, type ComponentPropsWithRef } from 'react';
 
 /*

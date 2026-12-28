@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import i18n from '../i18n';
 

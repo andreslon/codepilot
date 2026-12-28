@@ -1,5 +1,3 @@
-'use client';
-
 import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 /*

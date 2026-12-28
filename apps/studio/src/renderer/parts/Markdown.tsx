@@ -1,9 +1,19 @@
 /** Small safe Markdown: builds React elements, never HTML strings. */
 import { Fragment, memo, type ReactNode } from 'react';
 import { call } from '../api';
+import i18n from '../i18n';
+import { ask, attempt } from '../state';
 
 /** Finding links takes time that grows with the square of the line: nobody writes lines this long. */
 const MAX_LINE = 5000;
+/** A text over a link can name another address, so the person sees the real one first. */
+async function open(url: string, text?: string): Promise<void> {
+  if (text !== undefined && text !== url) {
+    const yes = await ask({ title: i18n.t('term.link'), text: url, yes: i18n.t('common.open') });
+    if (yes === null) return;
+  }
+  await attempt(() => call('app.openExternal', { url }));
+}
 function inline(text: string): ReactNode[] {
   if (text.length > MAX_LINE) return [text];
   const out: ReactNode[] = [];
@@ -19,9 +29,10 @@ function inline(text: string): ReactNode[] {
         <a
           key={m.index}
           href={url}
+          title={url}
           onClick={(e) => {
             e.preventDefault();
-            void call('app.openExternal', { url }).catch(() => {});
+            void open(url, m[3]);
           }}
         >
           {m[3] ?? url}

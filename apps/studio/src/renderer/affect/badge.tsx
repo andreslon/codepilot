@@ -1,5 +1,3 @@
-'use client';
-
 import { createElement, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 /*
