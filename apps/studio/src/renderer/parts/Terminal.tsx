@@ -13,6 +13,8 @@ import { baseName } from '../paths';
 import type { Theme } from '../themes';
 import { forShell, TAKES, useDrop } from './drop';
 import { macKey } from './termKeys';
+
+const MAC = /^mac/i.test(navigator.platform);
 import { cx, DropHint, Icon, IconButton, openMenu, onWheelClick, Skeleton, Empty } from './ui';
 
 interface View {
@@ -103,19 +105,28 @@ function view(id: string): View {
   const v: View = { term, fit, el, ready: false, blank: true };
   views.set(id, v);
   term.open(el);
+  const send = (data: string) => quiet(call('term.write', { id, data }));
   // Copied text can hold the mark that ends a paste. What follows it would run as if the person typed it.
   el.addEventListener(
     'paste',
     (e) => {
       const text = e.clipboardData?.getData('text/plain');
-      if (!text) return;
+      if (!text) {
+        // A picture has no text: AI tools read it from the clipboard themselves when they get their key,
+        // Ctrl+V on macOS and Alt+V elsewhere, and show it as [Image #1].
+        if (e.clipboardData?.types.includes('Files')) {
+          e.preventDefault();
+          e.stopPropagation();
+          send(MAC ? '\x16' : '\x1bv');
+        }
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       term.paste(printable(text));
     },
     true,
   );
-  const send = (data: string) => quiet(call('term.write', { id, data }));
   term.onData(send);
   term.onResize(({ cols, rows }) => quiet(call('term.resize', { id, cols, rows })));
   term.attachCustomKeyEventHandler((e) => {
@@ -129,8 +140,9 @@ function view(id: string): View {
       e.preventDefault();
       return false;
     }
-    if (mod && !e.altKey && k === 'v') return false;
-    const edit = /^mac/i.test(navigator.platform) ? macKey(e) : null;
+    // Paste goes through the browser. On macOS Ctrl+V stays a key: AI tools paste pictures with it.
+    if (!e.altKey && k === 'v' && (MAC ? e.metaKey : mod)) return false;
+    const edit = MAC ? macKey(e) : null;
     if (edit) {
       send(edit);
       e.preventDefault();
