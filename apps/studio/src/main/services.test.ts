@@ -305,10 +305,19 @@ describe('launch', () => {
     },
   );
   it('resumes and says when a tool is missing', () => {
-    expect(launch('codex', { ...o, extra: [], resume: 'abc123' }, '/bin/codex')).toMatchObject({
-      args: ['resume', 'abc123'],
-      typed: o.prompt,
+    // The message goes with the resume, so it is sent at once: pasted later, it waited for a second Enter.
+    expect(launch('codex', { ...o, extra: [], resume: 'abc123' }, '/bin/codex')).toEqual({
+      file: '/bin/codex',
+      args: ['resume', '--', 'abc123', o.prompt],
+      typed: null,
     });
+    expect(launch('claude', { ...o, extra: [], resume: 'abc123' }, '/bin/claude').args).toEqual([
+      '--resume',
+      'abc123',
+      '--',
+      o.prompt,
+    ]);
+    expect(launch('codex', { ...o, extra: [], resume: 'abc123' }, 'C:\\codex.cmd').typed).toBe(o.prompt);
     expect(() => launch('codex', o, null)).toThrow();
   });
 });

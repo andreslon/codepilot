@@ -11,7 +11,8 @@ interface Tool {
   installUrl: string;
   /** `extra` are the other folders of the project. */
   start: (o: { id: string; extra: string[]; prompt: string | null }) => string[];
-  resume: ((id: string, extra: string[]) => string[]) | null;
+  /** The prompt is sent as soon as the session is back. */
+  resume: ((id: string, extra: string[], prompt: string | null) => string[]) | null;
   /** Stops it from naming itself in what it publishes. `file` holds `NO_SIGNATURE`. */
   unsigned?: (file: string, script: boolean) => string[];
 }
@@ -33,7 +34,12 @@ export const TOOLS: Record<AiId, Tool> = {
       ...each('--add-dir', extra),
       ...(prompt ? ['--', prompt] : []),
     ],
-    resume: (id, extra) => ['--resume', id, ...each('--add-dir', extra)],
+    resume: (id, extra, prompt) => [
+      '--resume',
+      id,
+      ...each('--add-dir', extra),
+      ...(prompt ? ['--', prompt] : []),
+    ],
     unsigned: (file, script) => [
       '--settings',
       file,
@@ -46,7 +52,13 @@ export const TOOLS: Record<AiId, Tool> = {
     bin: 'codex',
     installUrl: 'https://developers.openai.com/codex/cli',
     start: ({ extra, prompt }) => [...each('--add-dir', extra), ...(prompt ? ['--', prompt] : [])],
-    resume: (id, extra) => ['resume', ...each('--add-dir', extra), id],
+    resume: (id, extra, prompt) => [
+      'resume',
+      ...each('--add-dir', extra),
+      '--',
+      id,
+      ...(prompt ? [prompt] : []),
+    ],
   },
   gemini: {
     name: 'Gemini CLI',
@@ -113,11 +125,13 @@ export function launch(
   const tool = TOOLS[ai];
   const script = /\.(cmd|bat)$/i.test(extname(exe));
   const extra = script ? o.extra.filter((d) => !/[&|<>^%"!]/.test(d)) : o.extra;
-  const inArgs = script || (o.resume && tool.resume) ? null : o.prompt;
+  const inArgs = script ? null : o.prompt;
   const file = o.unsigned && !(script && /[&|<>^%"!]/.test(o.unsigned)) ? o.unsigned : null;
   const quiet = (file && tool.unsigned?.(file, script)) || [];
   const rest =
-    o.resume && tool.resume ? tool.resume(o.resume, extra) : tool.start({ id: o.id, extra, prompt: inArgs });
+    o.resume && tool.resume
+      ? tool.resume(o.resume, extra, inArgs)
+      : tool.start({ id: o.id, extra, prompt: inArgs });
   const args = [...quiet, ...rest];
   const typed = inArgs === null ? o.prompt : null;
   // Without `call`, cmd.exe drops the first and the last quote when two arguments have spaces.
