@@ -4,6 +4,30 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-28
+
+### Added
+
+- A button over Settings keeps the screen on, so the computer does not lock while the AI works. The system does it: nothing moves the mouse and no permission is needed.
+- Each release publishes the installers of macOS, Windows and Linux on GitHub.
+
+### Changed
+
+- Search a folder is gone: Open folder already chooses several folders.
+- The macOS installers name their arch, and the window of the DMG is centered, without the hidden files over the app.
+
+### Fixed
+
+- Clone a repository asks for the folder after the address. Before, it refused every address.
+- The app for Apple silicon no longer carries an Intel binary, which made macOS warn that it was an Intel app.
+
+### Security
+
+- In the copy of a pull request, git runs no hook and no fsmonitor, also when committing or switching.
+- Reads of git turn off every transport, so a missing object is never downloaded with the ssh program that a repository names.
+- A GitHub name of only dots is refused, so the token cannot reach another address of the API.
+- A link whose text names another address asks first and shows the real one.
+
 ## [0.2.2] - 2026-12-28
 
 ### Fixed
