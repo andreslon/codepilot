@@ -124,7 +124,7 @@ function Scope() {
 }
 
 const PAGES: [Page, string, string][] = [
-  ['parallel', 'split-horizontal', 'nav.parallel'],
+  ['parallel', 'robot', 'nav.parallel'],
   ['pulls', 'git-pull-request', 'nav.pulls'],
   ['kit', 'book', 'nav.kit'],
   ['usage', 'graph', 'nav.usage'],

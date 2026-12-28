@@ -31,7 +31,7 @@ const STEPS: Step[] = [
   { id: 'sessions', icon: 'comment-discussion', target: '.sidetop', inProject: true, go: work },
   { id: 'center', icon: 'split-horizontal', target: '.groups', inProject: true, go: work },
   { id: 'changes', icon: 'source-control', target: '.aux', inProject: true, go: work },
-  { id: 'parallel', icon: 'split-horizontal', target: '[data-tour=parallel]', go: () => goto('parallel') },
+  { id: 'parallel', icon: 'robot', target: '[data-tour=parallel]', go: () => goto('parallel') },
   { id: 'pulls', icon: 'git-pull-request', target: '[data-tour=pulls]', go: () => goto('pulls') },
   { id: 'kit', icon: 'book', target: '[data-tour=kit]', go: () => goto('kit') },
   { id: 'usage', icon: 'graph', target: '[data-tour=usage]', go: () => goto('usage') },

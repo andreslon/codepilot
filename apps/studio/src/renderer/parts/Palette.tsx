@@ -146,7 +146,7 @@ export function Palette({ mode }: { mode: NonNullable<State['palette']> }) {
       ['switch', t('projects.switch'), 'folder-library', () => set({ palette: 'projects' }), press('O')],
       ['add', t('nav.addProject'), 'folder', () => set({ editing: 'new', newFolders: [] }), ''],
       ['home', t('nav.home'), 'home', () => goto('home'), ''],
-      ['parallel', t('nav.parallel'), 'split-horizontal', () => goto('parallel'), ''],
+      ['parallel', t('nav.parallel'), 'robot', () => goto('parallel'), ''],
       ['pulls', t('nav.pulls'), 'git-pull-request', () => goto('pulls'), ''],
       ['kit', t('nav.kit'), 'book', () => goto('kit'), ''],
       ['usage', t('nav.usage'), 'graph', () => goto('usage'), ''],
