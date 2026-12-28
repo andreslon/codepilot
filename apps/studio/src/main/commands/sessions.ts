@@ -19,16 +19,27 @@ export function sessionCommands(c: Context, g: Guard): Group<'term'> & Group<'ai
   const { store, terms, usage } = c;
   const record = (id: string) => usage.all().find((r) => r.id === id && !r.parent);
 
+  /** Pastes a message and presses Enter once the tool has drawn the paste: an earlier Enter is lost. */
+  async function send(term: string, text: string): Promise<void> {
+    terms.write(term, pasted(text));
+    const start = Date.now();
+    await sleep(SEND.min);
+    while (terms.quietFor(term) < SEND.quiet && Date.now() - start < SEND.max) await sleep(40);
+    terms.write(term, '\r');
+  }
+
   /**
-   * Tools installed as .cmd get their first message pasted once their screen is quiet. The person sends it:
-   * the screen may be a question, such as whether to trust the folder, and Enter would answer it.
+   * A message that cannot go in the arguments, as when resuming, is pasted once the screen of the tool is quiet.
+   * A resumed session sends it: its folder was trusted before. A new one leaves it to the person, because the
+   * screen may be a question, such as whether to trust the folder, and Enter would answer it.
    */
-  async function pasteLater(term: string, text: string): Promise<void> {
+  async function pasteLater(term: string, text: string, enter: boolean): Promise<void> {
     for (let i = 0; i < 120; i++) {
       await sleep(500);
       if (terms.quietFor(term) > 1500 && terms.replay(term).length > 200) break;
     }
-    terms.write(term, pasted(text));
+    if (enter) await send(term, text);
+    else terms.write(term, pasted(text));
   }
 
   return {
@@ -44,14 +55,7 @@ export function sessionCommands(c: Context, g: Guard): Group<'term'> & Group<'ai
       });
     },
     'term.write': ({ id, data }) => terms.write(id, data),
-    'term.send': async ({ id, text }) => {
-      terms.write(id, pasted(text));
-      // An Enter that arrives while the tool still draws the paste is lost, so wait for its screen to be quiet.
-      const start = Date.now();
-      await sleep(SEND.min);
-      while (terms.quietFor(id) < SEND.quiet && Date.now() - start < SEND.max) await sleep(40);
-      terms.write(id, '\r');
-    },
+    'term.send': ({ id, text }) => send(id, text),
     'term.resize': ({ id, cols, rows }) => terms.resize(id, cols, rows),
     'term.kill': ({ id }) => terms.kill(id),
     'term.list': () => terms.list(),
@@ -99,7 +103,7 @@ export function sessionCommands(c: Context, g: Guard): Group<'term'> & Group<'ai
           ? { env: { CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: '1' } }
           : {}),
       });
-      if (l.typed) void pasteLater(info.id, l.typed);
+      if (l.typed) void pasteLater(info.id, l.typed, Boolean(resume));
       return info;
     },
     'sessions.read': ({ id, limit }) => {
