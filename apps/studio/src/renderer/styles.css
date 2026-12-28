@@ -466,6 +466,30 @@ main {
   background: var(--soft);
   pointer-events: none;
 }
+.takes {
+  position: relative;
+}
+.drophint {
+  position: absolute;
+  inset: 4px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--brand);
+  border-radius: 8px;
+  background: var(--soft);
+  pointer-events: none;
+}
+.drophint > span {
+  padding: 8px 14px;
+  border: 1px solid var(--ln2);
+  border-radius: 8px;
+  background: var(--sf3);
+}
+/* The edge of the group wins: there the file opens at one side. */
+.group:has(> .dropzone) .drophint {
+  display: none;
+}
 .dropzone.left {
   right: 50%;
 }

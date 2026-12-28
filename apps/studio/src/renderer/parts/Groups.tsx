@@ -21,6 +21,7 @@ import { DiffTab, FileTab } from './Editor';
 import { isSplit, zoneAt, type Area, type Group, type Zone } from './grid';
 import { Sash } from './Sash';
 import { SessionView } from './Session';
+import { takesFiles } from './drop';
 import { DRAG, TAB } from './tree';
 import { baseName } from '../paths';
 import { AiMark, cx, FileIcon, Guard, Icon, IconButton, onWheelClick, openMenu, type MenuItem } from './ui';
@@ -117,9 +118,15 @@ function dragged(e: React.DragEvent): Tab | null {
   const path = e.dataTransfer.getData(DRAG);
   return path ? { kind: 'file', path } : null;
 }
-/** A file dropped on the message box of a session is a mention, not a new tab. */
+const zoneOf = (e: React.DragEvent): Zone => {
+  const r = e.currentTarget.getBoundingClientRect();
+  return zoneAt(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+};
+/** A file dropped on a session is for its message. Only the edges divide the center. */
 const isMention = (e: React.DragEvent) =>
-  e.dataTransfer.types.includes(DRAG) && Boolean((e.target as Element).closest('.composer'));
+  e.dataTransfer.types.includes(DRAG) &&
+  takesFiles(e) &&
+  (zoneOf(e) === 'center' || Boolean((e.target as Element).closest('.composer')));
 
 function GroupView({ group, tabs, focused }: { group: Group; tabs: Tab[]; focused: boolean }) {
   const { t } = useTranslation();
@@ -158,9 +165,8 @@ function GroupView({ group, tabs, focused }: { group: Group; tabs: Tab[]; focuse
         }).length,
       );
     }
-    const r = e.currentTarget.getBoundingClientRect();
     setSlot(null);
-    setZone(zoneAt(e.clientX - r.left, e.clientY - r.top, r.width, r.height));
+    setZone(zoneOf(e));
   };
   const drop = (e: React.DragEvent) => {
     if (!ours(e) || isMention(e)) return clear();

@@ -5,13 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { printable } from '../../shared/paste';
 import { call } from '../api';
-import { ask, attempt, get, newTerminal, set, useApp, useProject } from '../state';
+import { ask, attempt, get, newTerminal, notify, set, useApp, useProject } from '../state';
 import { mix } from '../colors';
 import { onTheme, theme } from '../look';
 import i18n from '../i18n';
 import { baseName } from '../paths';
 import type { Theme } from '../themes';
-import { cx, Icon, IconButton, openMenu, onWheelClick, Skeleton, Empty } from './ui';
+import { forShell, TAKES, useDrop } from './drop';
+import { cx, DropHint, Icon, IconButton, openMenu, onWheelClick, Skeleton, Empty } from './ui';
 
 interface View {
   term: XTerm;
@@ -144,6 +145,13 @@ function view(id: string): View {
   return v;
 }
 
+/** Types a text in a terminal, as a paste. */
+export function pasteInto(id: string, text: string): void {
+  const v = views.get(id);
+  v?.term.paste(printable(text));
+  v?.term.focus();
+}
+
 export function TerminalView({ id, focus = true }: { id: string; focus?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const fontSize = useApp((s) => s.settings.fontSize);
@@ -191,6 +199,15 @@ export function Panel() {
   const active = useApp((s) => s.term);
   const list = all.filter((x) => !x.ai && x.projectId === project?.id);
   const cur = list.find((x) => x.id === active) ?? list[0];
+  const windows = useApp((s) => s.info.platform === 'win32');
+  const { aim, on } = useDrop(
+    cur?.alive
+      ? (paths) =>
+          paths.length
+            ? pasteInto(cur.id, `${paths.map((p) => forShell(p, windows)).join(' ')} `)
+            : notify(t('session.noPath'), true)
+      : null,
+  );
   const add = (e: React.MouseEvent) =>
     project && project.folders.length > 1
       ? openMenu(
@@ -203,7 +220,8 @@ export function Panel() {
         )
       : void newTerminal();
   return (
-    <section className="panel" aria-label={t('nav.terminal')}>
+    <section className={cx('panel', cur?.alive && TAKES)} aria-label={t('nav.terminal')} {...on}>
+      {aim && <DropHint text={t('term.dropHere')} />}
       <div className="tabs">
         {list.map((x) => (
           <div

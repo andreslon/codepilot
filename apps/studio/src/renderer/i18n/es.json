@@ -156,6 +156,8 @@
     "saveFirst": "Primero guarda o cierra los archivos con cambios."
   },
   "session": {
+    "dropHere": "Suelta para agregarlo al mensaje",
+    "noPath": "Eso no es un archivo de este equipo. Guárdalo primero y arrastra el archivo.",
     "chat": "Conversación",
     "terminal": "Terminal",
     "continue": "Continuar sesión",
@@ -242,6 +244,7 @@
     "noStash": "No hay nada guardado ni cambios por guardar."
   },
   "term": {
+    "dropHere": "Suelta para escribir su ruta",
     "new": "Nueva terminal",
     "kill": "Cerrar {{name}}",
     "empty": "No hay terminales abiertas.",

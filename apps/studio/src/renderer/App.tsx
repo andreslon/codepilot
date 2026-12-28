@@ -12,6 +12,7 @@ import { Bubbles } from './parts/Bubbles';
 import { Shortcuts } from './parts/Shortcuts';
 import { Panel } from './parts/Terminal';
 import { Tour } from './parts/Tour';
+import { takesFiles } from './parts/drop';
 import { DRAG, TAB } from './parts/tree';
 import {
   aiName,
@@ -513,7 +514,11 @@ export function App() {
   return (
     <div
       className={cx('app', platform, over && 'over')}
-      onDragOver={(e) => e.dataTransfer.types.includes('Files') && (e.preventDefault(), setOver(true))}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        setOver(!takesFiles(e));
+      }}
       onDragLeave={(e) => e.relatedTarget === null && setOver(false)}
       onDrop={drop}
     >

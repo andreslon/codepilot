@@ -156,6 +156,8 @@
     "saveFirst": "Save or close the files with changes first."
   },
   "session": {
+    "dropHere": "Drop to add it to the message",
+    "noPath": "That has no file on this computer. Save it first, then drag the file.",
     "chat": "Conversation",
     "terminal": "Terminal",
     "continue": "Continue session",
@@ -242,6 +244,7 @@
     "noStash": "There is nothing put away, and no changes to put away."
   },
   "term": {
+    "dropHere": "Drop to write its path",
     "new": "New terminal",
     "kill": "Close {{name}}",
     "empty": "No terminals open.",

@@ -21,14 +21,15 @@ import {
   openPull,
 } from '../state';
 import { Markdown } from './Markdown';
-import { TerminalView } from './Terminal';
-import { DRAG, mention } from './tree';
+import { forAi, TAKES, useDrop } from './drop';
+import { pasteInto, TerminalView } from './Terminal';
 import {
   AiMark,
   aiName,
   Button,
   compact,
   cx,
+  DropHint,
   Failed,
   Icon,
   IconButton,
@@ -161,7 +162,8 @@ const views = new Map<string, 'chat' | 'term'>();
 const drafts = new Map<string, string>();
 /** Adds text to the message box of a session, also when it is not on screen. */
 export function addToDraft(id: string, text: string): void {
-  drafts.set(id, `${drafts.get(id) ?? ''}${text} `);
+  const had = drafts.get(id) ?? '';
+  drafts.set(id, `${had}${/\S$/.test(had) ? ' ' : ''}${text} `);
   window.dispatchEvent(new CustomEvent('studio:draft', { detail: id }));
 }
 
@@ -201,6 +203,19 @@ export function SessionView({
     window.addEventListener('studio:draft', on);
     return () => window.removeEventListener('studio:draft', on);
   }, [id]);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const { aim, on } = useDrop(
+    s
+      ? (paths) => {
+          if (!paths.length) return notify(t('session.noPath'), true);
+          const text = paths.map((p) => forAi(p, s.cwd)).join(' ');
+          if (s.termId && mode === 'term') return pasteInto(s.termId, `${text} `);
+          setMode('chat');
+          addToDraft(id, text);
+          box.current?.focus();
+        }
+      : null,
+  );
   const updated = s?.updatedAt ?? 0;
   useEffect(() => {
     if (updated) set((x) => ({ seen: { ...x.seen, [id]: updated } }));
@@ -283,7 +298,8 @@ export function SessionView({
   const termId = s.termId ?? ended?.id;
   const shown = termId && mode === 'term' ? 'term' : 'chat';
   return (
-    <div className="ses">
+    <div className={cx('ses', TAKES)} {...on}>
+      {aim && <DropHint text={t('session.dropHere')} />}
       <div className="bar">
         <AiMark id={s.ai} />
         {compactHead ? (
@@ -352,15 +368,9 @@ export function SessionView({
             e.preventDefault();
             void send();
           }}
-          onDragOver={(e) => e.dataTransfer.types.includes(DRAG) && e.preventDefault()}
-          onDrop={(e) => {
-            const path = e.dataTransfer.getData(DRAG);
-            if (!path) return;
-            e.preventDefault();
-            addToDraft(id, mention(path, s.cwd));
-          }}
         >
           <textarea
+            ref={box}
             aria-label={t('session.placeholder')}
             placeholder={t('session.placeholder')}
             value={draft}

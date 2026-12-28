@@ -509,3 +509,14 @@ export function Notice() {
     </div>
   );
 }
+
+/** Covers what takes files while one is over it. */
+export function DropHint({ text }: { text: string }) {
+  return (
+    <div className="drophint">
+      <span>
+        <Icon n="attach" /> {text}
+      </span>
+    </div>
+  );
+}

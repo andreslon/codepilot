@@ -169,6 +169,16 @@ it('shows paths from the project and mentions them from the session', async () =
   expect(mention('C:\\a\\src\\x.ts', 'c:\\a')).toBe('@src/x.ts');
   expect(mention('/other/x.ts', '/a')).toBe('@/other/x.ts');
 });
+it('writes dropped files for an AI and for a shell', async () => {
+  const { forAi, forShell } = await import('./parts/drop');
+  expect(forAi('C:\\a\\src\\x.ts', 'c:\\a')).toBe('@src/x.ts');
+  expect(forAi('/a/my file.ts', '/a')).toBe('@"my file.ts"');
+  expect(forAi('/a', '/a')).toBe('/a');
+  expect(forAi('C:\\Users\\me\\my shot.png', 'C:\\a')).toBe('"C:\\Users\\me\\my shot.png"');
+  expect(forShell('C:\\a\\x.ts', true)).toBe('C:\\a\\x.ts');
+  expect(forShell('C:\\a\\$(calc).ts', true)).toBe("'C:\\a\\$(calc).ts'");
+  expect(forShell("/a/it's\nrm.ts", false)).toBe("'/a/it'\\''s rm.ts'");
+});
 it('divides the center, moves tabs between groups and drops the empty ones', async () => {
   const { groups, isSplit, place, resize, sync } = await import('./parts/grid');
   const shape = (g: { root: Parameters<typeof groups>[0] }) => groups(g.root).map((x) => x.tabs.join(''));

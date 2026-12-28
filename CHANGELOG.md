@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+
+- Files dropped on a session go to its message, in the conversation and in the terminal, from the tree or from the system. Before, they opened a tab or the form of a new project. Terminals take the path too.
+
 ## [0.2.1] - 2026-12-28
 
 ### Changed
