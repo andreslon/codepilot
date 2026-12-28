@@ -25,7 +25,7 @@ export function UpdateCard() {
   if (!u || u.later || (u.phase !== 'ready' && u.phase !== 'available')) return null;
   const later = () => void attempt(() => call('update.install', { when: 'later' }));
   return (
-    <div role="status" className="update-card">
+    <div role="status" className="notice update-card">
       <Icon n="cloud-download" c="acc" />
       <div className="grow">
         <b>{t(u.phase === 'ready' ? 'update.ready' : 'update.available', { version: u.version })}</b>

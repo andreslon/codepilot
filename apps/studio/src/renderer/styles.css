@@ -1772,6 +1772,31 @@ form.page small {
 .notice.err {
   border-color: color-mix(in srgb, var(--bad) 47%, transparent);
 }
+/* The new version is a notice too, with a title and buttons, in the same corner. */
+.update-card {
+  position: fixed;
+  right: 18px;
+  bottom: 40px;
+  z-index: 5;
+  width: 380px;
+  align-items: flex-start;
+  padding: 12px 8px 12px 14px;
+}
+.update-card > .codicon {
+  margin-top: 2px;
+}
+.update-card p {
+  margin: 2px 0 10px;
+  font-size: 12px;
+}
+.update-card .btns {
+  display: flex;
+  gap: 8px;
+}
+/* A notice that comes meanwhile goes above it. */
+body:has(.update-card) .notice-area {
+  bottom: 160px;
+}
 
 /* projects: the same line icons as the pages below, with their name. Colour only means a state. */
 .body {
