@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 
+- On Windows, the installer replaces the version that was installed, in the same place, in place of adding another one.
 - On macOS and Linux, a workspace file can no longer add a local folder in place of a network one.
 - The app no longer freezes with files made to be slow: skills, themes, workspaces, sessions and reviews.
 

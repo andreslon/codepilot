@@ -32,6 +32,9 @@ win:
   icon: build/icon.ico
   executableName: CodePilotStudio
 nsis:
+  # The key of the first versions in Windows. With another one, an update installs a second copy.
+  guid: a31cbf6a-5c6a-52ee-8aec-d8c063ec548d
+  include: build/installer.nsh
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
