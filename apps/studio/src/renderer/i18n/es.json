@@ -168,7 +168,6 @@
     "noPath": "Eso no es un archivo de este equipo. Guárdalo primero y arrastra el archivo.",
     "chat": "Conversación",
     "terminal": "Terminal",
-    "continue": "Continuar sesión",
     "placeholder": "Pide un cambio. Enter envía, Shift+Enter agrega una línea.",
     "send": "Enviar",
     "stop": "Terminar sesión",

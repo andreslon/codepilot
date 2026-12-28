@@ -229,6 +229,18 @@ export function SessionView({
         }
       : null,
   );
+  // Opening a session continues it. Only when it opens: a tool that quits is not started again, and writing
+  // to it continues it.
+  const continued = useRef(false);
+  useEffect(() => {
+    if (!s || continued.current) return;
+    continued.current = true;
+    if (live || compactHead) return;
+    setStarting(true);
+    void startSession({ projectId: s.projectId ?? undefined, ai: s.ai, resume: s.id }).finally(() =>
+      setStarting(false),
+    );
+  }, [s, live, compactHead]);
   const updated = s?.updatedAt ?? 0;
   useEffect(() => {
     if (updated) set((x) => ({ seen: { ...x.seen, [id]: updated } }));
@@ -399,11 +411,6 @@ export function SessionView({
           <div>
             <span className="mut ell">{s.model?.replace(/^claude-/, '')}</span>
             <span className="sp" />
-            {!live && !draft.trim() && (
-              <Button icon="play" disabled={starting} onClick={() => resume()}>
-                {t('session.continue')}
-              </Button>
-            )}
             <button
               type="submit"
               className={cx('send', !draft.trim() && 'off')}

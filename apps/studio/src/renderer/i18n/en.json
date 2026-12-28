@@ -168,7 +168,6 @@
     "noPath": "That has no file on this computer. Save it first, then drag the file.",
     "chat": "Conversation",
     "terminal": "Terminal",
-    "continue": "Continue session",
     "placeholder": "Ask for a change. Enter sends, Shift+Enter adds a line.",
     "send": "Send",
     "stop": "End session",
