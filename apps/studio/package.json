@@ -6,6 +6,7 @@
   "description": "One window to work on every project with the AI you prefer: code, sessions, git, pull requests and usage.",
   "author": "Andrés Londoño (https://github.com/andreslon)",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/andreslon/codepilot",
   "type": "module",
   "main": "dist/main.cjs",
   "scripts": {

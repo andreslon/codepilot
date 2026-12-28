@@ -19,7 +19,7 @@ bun install
 bun run dev
 ```
 
-`bun run dist` crea un instalador para tu sistema en `installers/`. El de macOS necesita un Mac, o el workflow `Installers`, que solo se lanza a mano. No está firmado, así que el sistema te avisa la primera vez.
+`bun run dist` crea un instalador para tu sistema en `installers/`. Un tag como `v0.2.2` hace que el workflow `Installers` cree los de macOS, Windows y Linux y los publique en un release de GitHub. No están firmados, así que el sistema te avisa la primera vez.
 
 ## Qué puedes hacer
 

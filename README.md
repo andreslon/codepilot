@@ -19,7 +19,7 @@ bun install
 bun run dev
 ```
 
-`bun run dist` creates an installer for your system in `installers/`. The macOS one needs a Mac, or the `Installers` workflow, which runs only by hand. It is not signed, so the system warns you the first time.
+`bun run dist` creates an installer for your system in `installers/`. A tag like `v0.2.2` makes the `Installers` workflow build the ones of macOS, Windows and Linux and publish them in a GitHub release. They are not signed, so the system warns you the first time.
 
 ## What you can do
 
