@@ -8,7 +8,7 @@ Windows, macOS y Linux. Español e inglés. Libre y de código abierto. [Read in
 
 ![Un archivo y una sesión de IA lado a lado, con los cambios de la rama](docs/images/workbench.png)
 
-> CodePilot es joven (0.2). Se prueba a mano en Windows y macOS. Los instaladores de Linux se crean en cada release, pero nadie los ha probado a mano aún: cuéntanos cómo te va.
+> Versión 0.2, en uso diario en macOS y Windows. Los instaladores de Linux se crean en cada release: si lo usas ahí, cuéntanos cómo te va.
 
 ## Descargar
 
