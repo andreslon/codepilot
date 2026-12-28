@@ -30,7 +30,8 @@
     "noSkills": "There is no SKILL.md in that folder.",
     "notGithub": "This branch is not in a GitHub repository.",
     "sameBranch": "You are on {{detail}}. Create a branch first.",
-    "problem": "Something failed inside the app. The details are in Settings > Problems."
+    "problem": "Something failed inside the app. The details are in Settings > Problems.",
+    "cancelled": "Cancelled."
   },
   "nav": {
     "awake": "Keep the screen on, so the computer does not lock",
@@ -128,7 +129,17 @@
     "cloneHere": "Clone here",
     "cloneNext": "Choose the folder",
     "repos_one": "{{count}} repository",
-    "repos_other": "{{count}} repositories"
+    "repos_other": "{{count}} repositories",
+    "cloning": "Cloning {{name}}",
+    "cloneStep": {
+      "connect": "Connecting to the repository…",
+      "count": "Counting objects {{percent}}%",
+      "compress": "Compressing {{percent}}%",
+      "receive": "Downloading {{percent}}%",
+      "resolve": "Resolving changes {{percent}}%",
+      "checkout": "Writing files {{percent}}%"
+    },
+    "cloneCancel": "Cancel clone"
   },
   "side": {
     "sessions": "Sessions",

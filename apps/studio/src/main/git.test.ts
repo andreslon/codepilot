@@ -201,6 +201,28 @@ describe('clone', () => {
     await expect(git.clone(dir, to)).rejects.toMatchObject({ code: 'exists' });
     rmSync(to, { recursive: true, force: true });
   });
+  it('reads the progress of git', () => {
+    expect(
+      git.cloneStep('Cloning into x...\nReceiving objects:  12% (1/8)\rReceiving objects:  45% (4/8)'),
+    ).toEqual({
+      phase: 'receive',
+      percent: 45,
+    });
+    expect(git.cloneStep('remote: Compressing objects: 100% (3/3), done.\n')).toEqual({
+      phase: 'compress',
+      percent: 100,
+    });
+    expect(git.cloneStep('Cloning into x...')).toBeNull();
+  });
+  it('removes what a stopped clone had written', async () => {
+    const to = mkdtempSync(join(tmpdir(), 'studio-clone-'));
+    const stop = new AbortController();
+    const running = git.clone(dir, to, { signal: stop.signal });
+    stop.abort();
+    await expect(running).rejects.toMatchObject({ code: 'cancelled' });
+    expect(existsSync(join(to, git.cloneName(dir)))).toBe(false);
+    rmSync(to, { recursive: true, force: true });
+  });
   it('puts changes away and brings them back', async () => {
     writeFileSync(join(dir, 'a.txt'), 'changed');
     writeFileSync(join(dir, 'new.txt'), 'x');

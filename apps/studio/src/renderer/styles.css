@@ -2801,3 +2801,51 @@ form > .ui-tfc + .ui-tac {
 .app :is(.ui-tfc__box input, .ui-tac__box textarea):focus-visible {
   outline: 0;
 }
+
+/* A clone in progress, under the ways to add a folder. */
+.cloning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--ln2);
+  border-radius: 9px;
+  background: var(--sf2);
+}
+.cloning .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cloning .bar-track {
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--sf3);
+  overflow: hidden;
+}
+.cloning .bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 200ms ease;
+}
+.cloning .bar-fill.wait {
+  animation: clone-wait 1.2s ease-in-out infinite alternate;
+}
+@keyframes clone-wait {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloning .bar-fill.wait {
+    animation: none;
+  }
+}

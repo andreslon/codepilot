@@ -123,6 +123,8 @@ export const INPUTS = {
       .regex(/^(https:\/\/|ssh:\/\/|git@)[^\s-][^\s]*$/),
     parent: path,
   }),
+  /** Stops the clone that runs, and removes what it had written. */
+  'projects.cloneCancel': none,
   /** The repositories of a project, also the ones inside its folders. */
   'projects.repos': z.object({ id }),
   'projects.inspect': z.object({ paths: z.array(path).max(100) }),
@@ -537,6 +539,7 @@ export interface Outputs {
   'projects.remove': void;
   'projects.importWorkspace': { name: string; folders: string[] };
   'projects.clone': string;
+  'projects.cloneCancel': void;
   'projects.repos': string[];
   'projects.inspect': FolderInfo[];
   'projects.suggest': Suggestion[];
@@ -614,6 +617,7 @@ export interface Outputs {
 export type Command = keyof typeof INPUTS;
 export type Input<C extends Command> = z.infer<(typeof INPUTS)[C]>;
 
+export type ClonePhase = 'connect' | 'count' | 'compress' | 'receive' | 'resolve' | 'checkout';
 export interface Events {
   'term.data': { id: string; data: string };
   'term.changed': TermInfo[];
@@ -622,6 +626,8 @@ export interface Events {
   /** `roots` are folders of a project; `paths` say more or less where in them. */
   'files.changed': { roots: string[]; paths: string[] };
   'usage.progress': { done: number; total: number };
+  /** What the clone does now, and how far it is, from 0 to 100. */
+  'clone.progress': { phase: ClonePhase; percent: number };
   'open.session': { id: string };
   /** Something failed in the main process. The details are in the log. */
   'app.problem': null;
@@ -642,6 +648,7 @@ export type ErrorCode =
   | 'notGithub'
   | 'sameBranch'
   | 'slowSearch'
+  | 'cancelled'
   | 'failed';
 export type Result<T> = { ok: true; value: T } | { ok: false; code: ErrorCode; detail: string };
 export interface Bridge {

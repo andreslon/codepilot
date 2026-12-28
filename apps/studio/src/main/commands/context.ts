@@ -1,6 +1,6 @@
 /** What the commands need from the app, and the sessions as they are now. */
 import { join } from 'node:path';
-import type { Command, Input, Outputs, Project, Session, Settings } from '../../shared/contract';
+import type { Command, Events, Input, Outputs, Project, Session, Settings } from '../../shared/contract';
 import type { GitHub } from '../github';
 import type { Log } from '../log';
 import type { Changed, Found, Order, Query } from '../search';
@@ -44,6 +44,8 @@ export interface Context {
   replace: (order: Order) => Promise<Changed[]>;
   search: (query: Query) => Promise<Found>;
   changed: () => void;
+  /** Tells the interface how far a clone is. */
+  cloneProgress: (p: Events['clone.progress']) => void;
   /** Reports changes of this folder from now on. */
   watch: (folder: string) => void;
 }

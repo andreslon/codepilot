@@ -4,7 +4,7 @@ import { TextField } from '../affect/text-field';
 import { Select } from '../affect/select';
 import { Badge } from '../affect/badge';
 import { useTranslation } from 'react-i18next';
-import { INPUTS, type AiId, type FolderInfo } from '../../shared/contract';
+import { INPUTS, type AiId, type Events, type FolderInfo } from '../../shared/contract';
 import { call, useLoad } from '../api';
 import { ask, attempt, dropProject, get, goto, notify, openProject, set, unsavedIn, useApp } from '../state';
 import { baseName, samePath as same } from '../paths';
@@ -106,6 +106,11 @@ export function ProjectForm({ id }: { id: string }) {
     });
   };
   const [opening, setOpening] = useState('');
+  const [cloning, setCloning] = useState<{ name: string; step: Events['clone.progress'] } | null>(null);
+  useEffect(() => {
+    const stop = window.studio.on('clone.progress', (step) => setCloning((c) => c && { ...c, step }));
+    return stop;
+  }, []);
   const source = (icon: string, title: string, text: string, run: () => Promise<unknown>) => (
     <button
       type="button"
@@ -148,7 +153,21 @@ export function ProjectForm({ id }: { id: string }) {
             title: t('project.cloneWhere'),
             yes: t('project.cloneHere'),
           });
-          if (parent) add([await call('projects.clone', { url: address, parent })]);
+          if (!parent) return;
+          const repo =
+            address
+              .replace(/\.git\/?$/, '')
+              .split(/[/:]/)
+              .pop() ?? address;
+          setCloning({ name: repo, step: { phase: 'connect', percent: 0 } });
+          try {
+            const folder = await call('projects.clone', { url: address, parent });
+            add([folder]);
+            // The space is named after the repository, unless the person already wrote a name.
+            setName((n) => n || baseName(folder));
+          } finally {
+            setCloning(null);
+          }
         })}
         {source('file-code', t('project.import'), t('project.importText'), async () => {
           const [file] = await call('fs.pick', { title: t('project.import'), extension: 'code-workspace' });
@@ -158,6 +177,26 @@ export function ProjectForm({ id }: { id: string }) {
           setName((n) => n || w.name);
         })}
       </div>
+      {cloning && (
+        <div className="cloning" role="status">
+          <Icon n="loading" c="spin acc" />
+          <span className="grow">
+            <b>{t('project.cloning', { name: cloning.name })}</b>
+            <small className="mut">
+              {t(`project.cloneStep.${cloning.step.phase}`, { percent: cloning.step.percent })}
+            </small>
+            <span className="bar-track">
+              <span
+                className={cx('bar-fill', cloning.step.phase === 'connect' && 'wait')}
+                style={{ width: `${cloning.step.phase === 'connect' ? 30 : cloning.step.percent}%` }}
+              />
+            </span>
+          </span>
+          <Button icon="close" onClick={() => void call('projects.cloneCancel')}>
+            {t('project.cloneCancel')}
+          </Button>
+        </div>
+      )}
       <section>
         <H2 icon="folder-library">{t('project.folders')}</H2>
         {!folders.length && <p className="mut">{t('project.noFolders')}</p>}

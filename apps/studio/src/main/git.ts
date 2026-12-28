@@ -1,12 +1,13 @@
 /** Git through the installed binary. Reads never lock or refresh the index of the repository. */
+import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile, realpath, rm, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import type { Branch, Commit, GitChange, GitStatus, Stash } from '../shared/contract';
+import type { Branch, ClonePhase, Commit, GitChange, GitStatus, Stash } from '../shared/contract';
 import { StudioError } from './errors';
 import { assertInside, isInside, same } from './paths';
 import { namesNetwork } from './repo-config';
-import { run, type RunResult } from './run';
+import { run, which, type RunResult } from './run';
 
 /**
  * Looking at a repository must never run a program that it names. Its config can name one for fsmonitor,
@@ -343,12 +344,80 @@ export function cloneName(url: string): string {
   if (!name || /^\.+$/.test(name) || name.startsWith('-')) throw new StudioError('failed', url);
   return name;
 }
-export async function clone(url: string, parent: string): Promise<string> {
+const PHASES: [RegExp, ClonePhase][] = [
+  [/^Counting objects/, 'count'],
+  [/^Compressing objects/, 'compress'],
+  [/^Receiving objects/, 'receive'],
+  [/^Resolving deltas/, 'resolve'],
+  [/^Updating files/, 'checkout'],
+];
+/** The last step that `git clone --progress` names in its output, with its percent. */
+export function cloneStep(text: string): { phase: ClonePhase; percent: number } | null {
+  const lines = text.split(/[\r\n]+/).reverse();
+  for (const l of lines) {
+    const m = /^(?:remote: )?(.+?):\s+(\d+)%/.exec(l.trim());
+    const phase = m && PHASES.find(([re]) => re.test(m[1] ?? ''))?.[1];
+    if (m && phase) return { phase, percent: Number(m[2]) };
+  }
+  return null;
+}
+
+/**
+ * Clones with its progress. Stopping it, or a failure, removes the folder it had started.
+ * Without a terminal git cannot ask for a password: a repository that needs one fails instead of waiting.
+ */
+export async function clone(
+  url: string,
+  parent: string,
+  o: { onProgress?: (p: { phase: ClonePhase; percent: number }) => void; signal?: AbortSignal } = {},
+): Promise<string> {
   const target = join(parent, cloneName(url));
   if (existsSync(target)) throw new StudioError('exists', target);
-  // Large repositories take a while.
-  await write(parent, ['clone', '--', url, target], { timeout: 30 * 60_000 });
-  return target;
+  o.onProgress?.({ phase: 'connect', percent: 0 });
+  return new Promise((done, fail) => {
+    const child = spawn(which('git') ?? 'git', ['clone', '--progress', '--', url, target], {
+      cwd: parent,
+      env: {
+        ...process.env,
+        GIT_TERMINAL_PROMPT: '0',
+        GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND ?? 'ssh -o BatchMode=yes',
+      },
+      windowsHide: true,
+      stdio: ['ignore', 'ignore', 'pipe'],
+    });
+    let err = '';
+    let last = '';
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk: string) => {
+      err = (err + chunk).slice(-20_000);
+      const step = cloneStep(chunk);
+      const key = step && `${step.phase}${step.percent}`;
+      if (step && key !== last) {
+        last = key ?? '';
+        o.onProgress?.(step);
+      }
+    });
+    const timer = setTimeout(() => child.kill(), WRITE_MS);
+    const stop = () => child.kill();
+    o.signal?.addEventListener('abort', stop);
+    const end = (e: StudioError | null) => {
+      clearTimeout(timer);
+      o.signal?.removeEventListener('abort', stop);
+      if (!e) return done(target);
+      void rm(target, { recursive: true, force: true }).finally(() => fail(e));
+    };
+    child.on('error', (e) => end(new StudioError('failed', e.message)));
+    child.on('close', (code) => {
+      if (o.signal?.aborted) return end(new StudioError('cancelled'));
+      if (code !== 0) {
+        const lines = err
+          .split(/[\r\n]+/)
+          .filter((l) => l.trim() && !cloneStep(l) && !l.startsWith('Cloning into'));
+        return end(new StudioError('failed', lines.join('\n').trim() || `git clone ${code}`));
+      }
+      end(null);
+    });
+  });
 }
 
 /** owner/name when the origin is on github.com. Credentials inside the URL are never kept. */

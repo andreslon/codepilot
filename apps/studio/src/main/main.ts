@@ -238,6 +238,7 @@ async function start(): Promise<void> {
     search: (query) => searcher.run(query),
     replace: (order) => replaceInThread(join(__dirname, 'search-worker.cjs'), order),
     watch: (folder) => watchers.add(folder),
+    cloneProgress: (p) => send('clone.progress', p),
     changed: () => {
       watchers.keep(store.projects.flatMap((p) => p.folders));
       pushSessions();

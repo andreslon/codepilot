@@ -22,7 +22,8 @@ export async function attempt(run: () => Promise<unknown>, done?: string): Promi
     if (done) notify(done);
     return true;
   } catch (e) {
-    notify(errorText(e), true);
+    // The person stopped it: there is nothing to tell.
+    if (!(e instanceof ApiError && e.code === 'cancelled')) notify(errorText(e), true);
     return false;
   }
 }

@@ -18,6 +18,7 @@ const MAX_WORKSPACE = 1024 * 1024;
 
 export function projectCommands(c: Context, g: Guard): Group<'projects'> {
   const { store, usage } = c;
+  let cloning: AbortController | null = null;
   return {
     'projects.list': () => store.projects,
     'projects.save': (p) => {
@@ -41,7 +42,19 @@ export function projectCommands(c: Context, g: Guard): Group<'projects'> {
         throw new StudioError('failed', (e as Error).message);
       }
     },
-    'projects.clone': ({ url, parent }) => git.clone(url, parent),
+    'projects.clone': async ({ url, parent }) => {
+      cloning?.abort();
+      const stop = new AbortController();
+      cloning = stop;
+      try {
+        return await git.clone(url, parent, { onProgress: c.cloneProgress, signal: stop.signal });
+      } finally {
+        if (cloning === stop) cloning = null;
+      }
+    },
+    'projects.cloneCancel': () => {
+      cloning?.abort();
+    },
     'projects.repos': async ({ id }) => (await Promise.all(g.project(id).folders.map(reposIn))).flat(),
     'projects.inspect': ({ paths }) => pool(paths, inspect),
     'projects.suggest': () => {

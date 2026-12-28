@@ -8,6 +8,7 @@ const EVENTS = new Set([
   'sessions.changed',
   'files.changed',
   'usage.progress',
+  'clone.progress',
   'open.session',
   'app.problem',
   'update.state',

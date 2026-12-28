@@ -30,7 +30,8 @@
     "noSkills": "No hay ningún SKILL.md en esa carpeta.",
     "notGithub": "Esta rama no está en un repositorio de GitHub.",
     "sameBranch": "Estás en {{detail}}. Primero crea una rama.",
-    "problem": "Algo falló dentro de la app. Los detalles están en Configuración > Problemas."
+    "problem": "Algo falló dentro de la app. Los detalles están en Configuración > Problemas.",
+    "cancelled": "Cancelado."
   },
   "nav": {
     "awake": "Mantener la pantalla encendida, para que el equipo no se bloquee",
@@ -128,7 +129,17 @@
     "cloneHere": "Clonar aquí",
     "cloneNext": "Elegir la carpeta",
     "repos_one": "{{count}} repositorio",
-    "repos_other": "{{count}} repositorios"
+    "repos_other": "{{count}} repositorios",
+    "cloning": "Clonando {{name}}",
+    "cloneStep": {
+      "connect": "Conectando con el repositorio…",
+      "count": "Contando objetos {{percent}}%",
+      "compress": "Comprimiendo {{percent}}%",
+      "receive": "Descargando {{percent}}%",
+      "resolve": "Resolviendo cambios {{percent}}%",
+      "checkout": "Escribiendo archivos {{percent}}%"
+    },
+    "cloneCancel": "Cancelar clonación"
   },
   "side": {
     "sessions": "Sesiones",
