@@ -1,7 +1,6 @@
 /** Add or edit a project: one or several folders, with or without git. */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TextField } from '../affect/text-field';
-import { Checkbox } from '../affect/checkbox';
 import { Select } from '../affect/select';
 import { Badge } from '../affect/badge';
 import { useTranslation } from 'react-i18next';
@@ -9,11 +8,9 @@ import { INPUTS, type AiId, type FolderInfo } from '../../shared/contract';
 import { call, useLoad } from '../api';
 import { ask, attempt, dropProject, get, goto, notify, openProject, set, unsavedIn, useApp } from '../state';
 import { baseName, samePath as same } from '../paths';
-import { Button, H2, Icon, IconButton, Skeleton, cx, AiMark, SearchField } from '../parts/ui';
+import { Button, H2, Icon, IconButton, Skeleton, cx, AiMark } from '../parts/ui';
 
 /** A project holds up to this many folders. */
-/** Repositories on screen. The filter finds the others. */
-const SHOWN = 200;
 const MANY = 30;
 function Facts({ f }: { f: FolderInfo }) {
   const { t } = useTranslation();
@@ -39,8 +36,6 @@ export function ProjectForm({ id }: { id: string }) {
   const [name, setName] = useState(old?.name ?? '');
   const [ai, setAi] = useState<AiId | ''>(old?.ai ?? '');
   const [folders, setFolders] = useState<string[]>(old?.folders ?? []);
-  const [scan, setScan] = useState<{ root: string; repos: string[] } | null>(null);
-  const [filter, setFilter] = useState('');
   const add = (list: string[]) =>
     setFolders((f) => [...f, ...list.filter((x) => !f.some((y) => same(x, y)))]);
   useEffect(() => {
@@ -51,10 +46,6 @@ export function ProjectForm({ id }: { id: string }) {
   const { data: info } = useLoad(
     () => call('projects.inspect', { paths: folders.slice(0, MANY) }),
     [folders.join('|')],
-  );
-  const shown = useMemo(
-    () => scan?.repos.filter((r) => r.toLowerCase().includes(filter.toLowerCase())) ?? [],
-    [scan, filter],
   );
   const addText = folders.length > 1 ? 'project.addOne' : 'project.add';
   const auto = folders[0] ? baseName(folders[0]) : '';
@@ -143,24 +134,21 @@ export function ProjectForm({ id }: { id: string }) {
           const typed = await ask({
             title: t('project.clone'),
             text: t('project.cloneHint'),
-            yes: t('project.clone'),
+            yes: t('project.cloneNext'),
             value: '',
             label: t('project.cloneUrl'),
           });
           const url = typed?.trim();
           if (!url) return;
           const address = /^[\w.-]+\/[\w.-]+$/.test(url) ? `https://github.com/${url}` : url;
-          if (!INPUTS['projects.clone'].safeParse({ url: address }).success)
+          // The folder comes after, so only the address is checked here.
+          if (!INPUTS['projects.clone'].shape.url.safeParse(address).success)
             return notify(t('project.cloneBad'), true);
           const [parent] = await call('fs.pick', {
             title: t('project.cloneWhere'),
             yes: t('project.cloneHere'),
           });
           if (parent) add([await call('projects.clone', { url: address, parent })]);
-        })}
-        {source('repo', t('project.scan'), t('project.scanText'), async () => {
-          const [root] = await call('fs.pick', { title: t('project.scan') });
-          if (root) setScan(await call('projects.scan', { root }));
         })}
         {source('file-code', t('project.import'), t('project.importText'), async () => {
           const [file] = await call('fs.pick', { title: t('project.import'), extension: 'code-workspace' });
@@ -170,44 +158,6 @@ export function ProjectForm({ id }: { id: string }) {
           setName((n) => n || w.name);
         })}
       </div>
-      {scan && (
-        <section>
-          <H2 icon="repo">
-            {t('project.found', { count: scan.repos.length, root: baseName(scan.root) || scan.root })}
-          </H2>
-          <SearchField
-            clearable
-            aria-label={t('project.filter')}
-            placeholder={t('project.filter')}
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
-          <button type="button" className="link pad" onClick={() => add(shown)}>
-            {t('project.selectAll', { count: shown.length })}
-          </button>
-          <div className="picklist">
-            {shown.slice(0, SHOWN).map((r) => {
-              const on = folders.some((f) => same(f, r));
-              return (
-                <Checkbox
-                  key={r}
-                  checked={on}
-                  onChange={() => (on ? setFolders(folders.filter((f) => !same(f, r))) : add([r]))}
-                  label={
-                    <>
-                      <Icon n="repo" c="mut" />{' '}
-                      {r.slice(scan.root.length).replace(/^[\\/]/, '') || baseName(r)}
-                    </>
-                  }
-                />
-              );
-            })}
-            {shown.length > SHOWN && (
-              <p className="hint">{t('common.more', { count: shown.length - SHOWN })}</p>
-            )}
-          </div>
-        </section>
-      )}
       <section>
         <H2 icon="folder-library">{t('project.folders')}</H2>
         {!folders.length && <p className="mut">{t('project.noFolders')}</p>}

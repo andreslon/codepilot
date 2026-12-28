@@ -8,7 +8,7 @@ import * as git from '../git';
 import { isInside, isNetwork, same } from '../paths';
 import { pool } from '../pool';
 import { readHead } from '../read-head';
-import { findRepos, inspect, isProjectLike, parseWorkspace, reposIn } from '../projects';
+import { inspect, isProjectLike, parseWorkspace, reposIn } from '../projects';
 import { projectOf } from '../usage/summary';
 
 import { owners, type Context, type Group } from './context';
@@ -42,10 +42,6 @@ export function projectCommands(c: Context, g: Guard): Group<'projects'> {
       }
     },
     'projects.clone': ({ url, parent }) => git.clone(url, parent),
-    'projects.scan': async ({ root }) => ({
-      root,
-      repos: (await findRepos(root)).sort((a, b) => a.localeCompare(b)),
-    }),
     'projects.repos': async ({ id }) => (await Promise.all(g.project(id).folders.map(reposIn))).flat(),
     'projects.inspect': ({ paths }) => pool(paths, inspect),
     'projects.suggest': () => {

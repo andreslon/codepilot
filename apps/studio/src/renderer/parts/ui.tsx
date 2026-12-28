@@ -284,7 +284,8 @@ export function QuestionDialog() {
         {q.value !== undefined && (
           <TextField
             name="v"
-            aria-label={q.label ?? q.title}
+            label={q.label}
+            aria-label={q.label ? undefined : q.title}
             defaultValue={q.value}
             autoFocus
             required

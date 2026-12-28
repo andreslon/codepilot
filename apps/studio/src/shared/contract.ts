@@ -94,7 +94,6 @@ export const INPUTS = {
       .regex(/^(https:\/\/|ssh:\/\/|git@)[^\s-][^\s]*$/),
     parent: path,
   }),
-  'projects.scan': z.object({ root: path }),
   /** The repositories of a project, also the ones inside its folders. */
   'projects.repos': z.object({ id }),
   'projects.inspect': z.object({ paths: z.array(path).max(100) }),
@@ -494,7 +493,6 @@ export interface Outputs {
   'projects.remove': void;
   'projects.importWorkspace': { name: string; folders: string[] };
   'projects.clone': string;
-  'projects.scan': { root: string; repos: string[] };
   'projects.repos': string[];
   'projects.inspect': FolderInfo[];
   'projects.suggest': Suggestion[];
