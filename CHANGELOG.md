@@ -4,6 +4,21 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- The app looks for new versions in the GitHub releases. Windows and the AppImage install them now, when the app closes, or later. macOS and the `.deb` offer the installer. Settings can make it automatic or turn it off.
+- Pictures pasted in the message of a session reach the AI: they are saved in a private temporary folder and the message gets their path.
+- `scripts/screenshots.mjs` takes the pictures of the documentation with made-up spaces and sessions.
+
+### Changed
+
+- Projects are now called Spaces, and the page of running sessions is called Agents, with a robot icon.
+- The pictures of the README show the current interface.
+
+### Fixed
+
+- The icons of switches, small buttons and badges have their own size. Before, they were cut.
+
 ## [0.2.3] - 2026-12-28
 
 ### Added

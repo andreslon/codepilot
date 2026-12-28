@@ -25,5 +25,5 @@ body:
     id: log
     attributes:
       label: Log
-      description: Settings > Problems opens it. Remove names of projects and folders you do not want to share.
+      description: Settings > Problems opens it. Remove names of spaces and folders you do not want to share.
       render: text

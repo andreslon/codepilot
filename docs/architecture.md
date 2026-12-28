@@ -2,6 +2,8 @@
 
 CodePilot is an agentic development environment built with Electron. All the code is in `apps/studio`.
 
+The interface says _space_ and the code says _project_: they are the same thing. _Agents_ in the interface is the page of running sessions (`pages/Parallel.tsx`).
+
 ```mermaid
 flowchart LR
   subgraph renderer["Interface (sandboxed)"]
@@ -28,13 +30,14 @@ flowchart LR
 3. `commands/guard.ts` checks that every path is inside a project (`inside`) or inside the shared skills (`editable`). Then the handler calls a service.
 4. The answer is `{ ok: true, value }` or `{ ok: false, code }`. The interface translates the code (`error.*`).
 
-Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files.changed`, `usage.progress` and `open.session`.
+Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files.changed`, `usage.progress`, `update.state` and `open.session`.
 
 ## Main process
 
 | File                              | Does                                                                          |
 | --------------------------------- | ----------------------------------------------------------------------------- |
-| `main.ts`                         | Window, `app://` protocol, start and end                                      |
+| `main.ts`                         | Window, `app://` protocol, start and end, and Awake (`powerSaveBlocker`)      |
+| `updater.ts`, `versions.ts`       | New versions from GitHub releases. See _Updates_ below                        |
 | `account.ts`                      | The GitHub token, encrypted by the system                                     |
 | `watchers.ts`, `attention.ts`     | Changes in the folders in use, and notifications                              |
 | `commands/`                       | One file for each group of commands. `guard.ts` has the path checks           |
@@ -43,7 +46,7 @@ Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files
 | `read-head.ts`                    | Reads files of others: only normal files, and up to a limit                   |
 | `run.ts`                          | Finds and runs programs, never from the folder of a project                   |
 | `search.ts`                       | Text search in its own thread, with a time limit                              |
-| `files.ts`, `git.ts`, `github.ts` | Disk, git and the GitHub API                                                  |
+| `files.ts`, `git.ts`, `github.ts` | Disk, git and the GitHub API. `fs.paste` saves a pasted picture               |
 | `ai.ts`                           | How to find, start and resume each AI tool                                    |
 | `terminals.ts`                    | Terminals (node-pty), for shells and AI tools                                 |
 | `sessions.ts`                     | Joins session files with open terminals, and says which sessions work or wait |
@@ -77,6 +80,22 @@ Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files
 - **Repositories are untrusted.** Reading one never runs what it names. [Security controls](security-controls.md) has the details.
 - **Pull requests are reviewed in a copy.** It lives in `worktrees/<project>/<repository>-<number>-<commit>`, so it is always the commit on the screen. A new one replaces the old one, except when it has changes.
 - **No database.** One JSON file is enough, and people can read it.
+- **A pasted picture becomes a file.** AI tools read files, not the clipboard. `fs.paste` saves PNG, JPEG, GIF and WebP up to 10 MB in `codepilot-pasted` in the temporary folder of the system, readable only by the person, and the message gets its path.
+
+## Updates
+
+`updater.ts` looks 15 seconds after the start and then every 4 hours. The setting `updates` is `auto`, `ask` (the default) or `off`.
+
+- **Windows and the AppImage** download the new version with `electron-updater` and replace themselves: now, when the app closes, or later.
+- **macOS and the `.deb`** cannot replace themselves while the app is not signed. The app reads the latest GitHub release and offers the installer for the system and processor.
+
+`latest*.yml` from each build goes into the release, so `electron-updater` finds the version.
+
+## Installers and pictures
+
+- `scripts/prebuilds.mjs` runs after packing and keeps only the node-pty binaries of the system and processor of the build. Without it, macOS warns that the app is for Intel.
+- The `Installers` workflow builds on each tag `v*`, checks that the tag matches the version, and publishes a GitHub release. macOS builds are signed ad hoc so Apple silicon opens them.
+- `scripts/screenshots.mjs` creates made-up spaces, sessions and changes in a temporary home, opens the built app there, and saves `docs/images`. Run it after `bun run build` when the interface changes.
 
 ## Common changes
 

@@ -1,8 +1,8 @@
 # CodePilot
 
-**Un entorno de desarrollo agéntico (ADE).** Una ventana para todos tus proyectos y todas tus IA: código, sesiones de IA, git, pull requests, skills y uso.
+**Un entorno de desarrollo agéntico (ADE).** Una ventana para todos tus espacios y todas tus IA: código, sesiones de IA, git, pull requests, skills y uso.
 
-Un IDE pone el editor en el centro. Un ADE pone ahí a los agentes de IA: inicias, sigues y revisas sus sesiones en todos tus proyectos, y el editor, la terminal y git están a mano para revisar y terminar su trabajo.
+Un IDE pone el editor en el centro. Un ADE pone ahí a los agentes de IA: inicias, sigues y revisas sus sesiones en todos tus espacios, y el editor, la terminal y git están a mano para revisar y terminar su trabajo.
 
 Windows, macOS y Linux. Español e inglés. Libre y de código abierto. [Read in English](README.md).
 
@@ -33,43 +33,47 @@ bun install
 bun run dev
 ```
 
-`bun run dist` crea un instalador para tu sistema en `installers/`. Un tag como `v0.2.3` hace que el workflow `Installers` cree los de macOS, Windows y Linux y los publique en un release de GitHub. No están firmados, así que el sistema te avisa la primera vez.
+`bun run dist` crea un instalador para tu sistema en `installers/`. `bun scripts/screenshots.mjs` en `apps/studio` toma las imágenes de esta página con espacios y sesiones inventados. Un tag como `v0.2.3` hace que el workflow `Installers` cree los de macOS, Windows y Linux y los publique en un release de GitHub. No están firmados, así que el sistema te avisa la primera vez.
 
 ## Qué puedes hacer
 
-|                    |                                                                                                                                                            |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Proyectos**      | Una o varias carpetas cada uno, con o sin git. Pensado para cientos: búsqueda, recientes primero y `Ctrl+O` para cambiar. Abre archivos `.code-workspace`. |
-| **Sesiones de IA** | Como chat o terminal. Encuentra las que ya tienes y las continúa (Claude y Codex). Muestra cuáles te esperan.                                              |
-| **Código**         | Editor, búsqueda, terminales, cambios, historial y ramas. Arrastra una pestaña, un archivo o una sesión a un borde para ver varios a la vez.               |
-| **Pull requests**  | Leer, revisar con IA en una copia aparte, comentar, aprobar y hacer merge. Solo tú apruebas y haces merge.                                                 |
-| **Skills**         | Los agentes, skills, reglas e instrucciones de cada proyecto y los compartidos. Crea nuevos para Claude y Codex.                                           |
-| **Uso**            | Tokens, sesiones y modelos por día y proyecto, con recomendaciones.                                                                                        |
+|                     |                                                                                                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Espacios**        | Una o varias carpetas cada uno, con o sin git. Pensado para cientos: búsqueda, recientes primero y `Ctrl+O` para cambiar. Abre archivos `.code-workspace`. |
+| **Sesiones de IA**  | Como conversación o terminal. Encuentra las que ya tienes y las continúa (Claude y Codex). Pega o arrastra imágenes y archivos.                            |
+| **Agentes**         | Todas las sesiones en curso, en todos los espacios, primero las que te esperan.                                                                            |
+| **Código**          | Editor, búsqueda, terminales, cambios, historial y ramas. Arrastra una pestaña, un archivo o una sesión a un borde para ver varios a la vez.               |
+| **Pull requests**   | Leer, revisar con IA en una copia aparte, comentar, aprobar y hacer merge. Solo tú apruebas y haces merge.                                                 |
+| **Skills**          | Los subagentes, skills, reglas e instrucciones de cada espacio y los compartidos. Crea nuevos para Claude y Codex.                                         |
+| **Uso**             | Tokens, sesiones y modelos por día y espacio, con recomendaciones.                                                                                         |
+| **Despierto**       | Un clic mantiene la pantalla encendida mientras los agentes trabajan, para que el equipo no se bloquee.                                                    |
+| **Actualizaciones** | Las versiones nuevas llegan de los releases de GitHub. Instala ahora, al cerrar la app o después.                                                          |
 
-![Inicio: actividad de cada proyecto, sesiones para continuar y recomendaciones](docs/images/home.png)
+![Inicio: actividad de cada espacio, sesiones para continuar y recomendaciones](docs/images/home.png)
 
-![Uso: tokens por día, proyecto y herramienta](docs/images/usage.png)
+![Uso: tokens por día, espacio y herramienta](docs/images/usage.png)
 
 ## Atajos
 
 En macOS usa `Cmd`.
 
-| Teclas         | Acción                | Teclas         | Acción         |
-| -------------- | --------------------- | -------------- | -------------- |
-| `Ctrl+O`       | Proyectos             | `Ctrl+Shift+N` | Sesión nueva   |
-| `Ctrl+P`       | Archivos              | `Ctrl+Shift+P` | Comandos       |
-| `Ctrl+Shift+F` | Buscar en el proyecto | `Ctrl+Shift+G` | Cambios        |
-| `Ctrl+J`       | Terminal              | `Ctrl+B`       | Barra lateral  |
-| `Ctrl+\`       | Dividir a la derecha  | `Ctrl+Shift+\` | Dividir abajo  |
-| `Ctrl+Tab`     | Pestaña siguiente     | `Ctrl+W`       | Cerrar pestaña |
-| `Ctrl+S`       | Guardar               | `Ctrl+,`       | Ajustes        |
+| Teclas         | Acción               | Teclas         | Acción         |
+| -------------- | -------------------- | -------------- | -------------- |
+| `Ctrl+O`       | Espacios             | `Ctrl+Shift+N` | Sesión nueva   |
+| `Ctrl+P`       | Archivos             | `Ctrl+Shift+P` | Comandos       |
+| `Ctrl+Shift+F` | Buscar en el espacio | `Ctrl+Shift+G` | Cambios        |
+| `Ctrl+J`       | Terminal             | `Ctrl+B`       | Barra lateral  |
+| `Ctrl+\`       | Dividir a la derecha | `Ctrl+Shift+\` | Dividir abajo  |
+| `Ctrl+Tab`     | Pestaña siguiente    | `Ctrl+W`       | Cerrar pestaña |
+| `Ctrl+S`       | Guardar              | `Ctrl+,`       | Ajustes        |
 
 ## Tus datos
 
-No hay servidor, cuenta ni telemetría. La app se conecta a GitHub solo si agregas un token. Cada IA se conecta por su lado, con la cuenta que ya usas.
+No hay servidor, cuenta ni telemetría. La app se conecta a GitHub para buscar versiones nuevas, lo que puedes apagar en Ajustes, y para los pull requests si agregas un token. Cada IA se conecta por su lado, con la cuenta que ya usas.
 
 - Las sesiones y el uso se leen de `~/.claude/projects` y `~/.codex/sessions`.
-- Los proyectos y ajustes están en la carpeta de datos de la app. El sistema cifra el token de GitHub, y la app nunca lee las credenciales de git.
+- Los espacios y ajustes están en la carpeta de datos de la app. El sistema cifra el token de GitHub, y la app nunca lee las credenciales de git.
+- Una imagen pegada se guarda en una carpeta temporal privada, fuera de tus espacios, para que la IA la lea.
 - Un registro local guarda errores, acciones lentas y los nombres de los botones que pulsas. Nunca guarda tokens ni tus mensajes.
 
 Más en [Seguridad](SECURITY.md) (en inglés).

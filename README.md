@@ -1,8 +1,8 @@
 # CodePilot
 
-**An agentic development environment (ADE).** One window for every project and every AI: code, AI sessions, git, pull requests, skills and usage.
+**An agentic development environment (ADE).** One window for every space and every AI: code, AI sessions, git, pull requests, skills and usage.
 
-An IDE puts the editor at the center. An ADE puts the AI agents there: you start, follow and review their sessions across all your projects, and the editor, the terminal and git are at hand to check and finish their work.
+An IDE puts the editor at the center. An ADE puts the AI agents there: you start, follow and review their sessions across all your spaces, and the editor, the terminal and git are at hand to check and finish their work.
 
 Windows, macOS and Linux. English and Spanish. Free and open source. [Leer en español](README.es.md).
 
@@ -33,43 +33,47 @@ bun install
 bun run dev
 ```
 
-`bun run dist` creates an installer for your system in `installers/`. A tag like `v0.2.3` makes the `Installers` workflow build the ones of macOS, Windows and Linux and publish them in a GitHub release. They are not signed, so the system warns you the first time.
+`bun run dist` creates an installer for your system in `installers/`. `bun scripts/screenshots.mjs` in `apps/studio` takes the pictures of this page with made-up spaces and sessions. A tag like `v0.2.3` makes the `Installers` workflow build the ones of macOS, Windows and Linux and publish them in a GitHub release. They are not signed, so the system warns you the first time.
 
 ## What you can do
 
 |                   |                                                                                                                                               |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Projects**      | One or several folders each, with or without git. Made for hundreds: search, recent first, `Ctrl+O` to switch. Opens `.code-workspace` files. |
-| **AI sessions**   | As chat or terminal. Finds the sessions you already have and continues them (Claude and Codex). Shows which ones wait for you.                |
+| **Spaces**        | One or several folders each, with or without git. Made for hundreds: search, recent first, `Ctrl+O` to switch. Opens `.code-workspace` files. |
+| **AI sessions**   | As conversation or terminal. Finds the sessions you already have and continues them (Claude and Codex). Paste or drop pictures and files.     |
+| **Agents**        | Every session running now, in every space, with the ones that wait for you first.                                                             |
 | **Code**          | Editor, search, terminals, changes, history and branches. Drag a tab, a file or a session to an edge to see several at once.                  |
 | **Pull requests** | Read, review with AI in a separate copy, comment on any line, approve and merge. Only you approve and merge.                                  |
-| **Skills**        | The agents, skills, rules and instructions of each project and the shared ones. Create new ones for Claude and Codex.                         |
-| **Usage**         | Tokens, sessions and models by day and project, with recommendations.                                                                         |
+| **Skills**        | The subagents, skills, rules and instructions of each space and the shared ones. Create new ones for Claude and Codex.                        |
+| **Usage**         | Tokens, sessions and models by day and space, with recommendations.                                                                           |
+| **Awake**         | One click keeps the screen on while agents work, so the computer does not lock.                                                               |
+| **Updates**       | New versions come from GitHub releases. Install now, when you close the app, or later.                                                        |
 
-![Home: activity of each project, sessions to continue and recommendations](docs/images/home.png)
+![Home: activity of each space, sessions to continue and recommendations](docs/images/home.png)
 
-![Usage: tokens by day, project and tool](docs/images/usage.png)
+![Usage: tokens by day, space and tool](docs/images/usage.png)
 
 ## Shortcuts
 
 On macOS use `Cmd`.
 
-| Keys           | Action                | Keys           | Action      |
-| -------------- | --------------------- | -------------- | ----------- |
-| `Ctrl+O`       | Projects              | `Ctrl+Shift+N` | New session |
-| `Ctrl+P`       | Files                 | `Ctrl+Shift+P` | Commands    |
-| `Ctrl+Shift+F` | Search in the project | `Ctrl+Shift+G` | Changes     |
-| `Ctrl+J`       | Terminal              | `Ctrl+B`       | Side bar    |
-| `Ctrl+\`       | Divide to the right   | `Ctrl+Shift+\` | Divide down |
-| `Ctrl+Tab`     | Next tab              | `Ctrl+W`       | Close tab   |
-| `Ctrl+S`       | Save                  | `Ctrl+,`       | Settings    |
+| Keys           | Action              | Keys           | Action      |
+| -------------- | ------------------- | -------------- | ----------- |
+| `Ctrl+O`       | Spaces              | `Ctrl+Shift+N` | New session |
+| `Ctrl+P`       | Files               | `Ctrl+Shift+P` | Commands    |
+| `Ctrl+Shift+F` | Search in the space | `Ctrl+Shift+G` | Changes     |
+| `Ctrl+J`       | Terminal            | `Ctrl+B`       | Side bar    |
+| `Ctrl+\`       | Divide to the right | `Ctrl+Shift+\` | Divide down |
+| `Ctrl+Tab`     | Next tab            | `Ctrl+W`       | Close tab   |
+| `Ctrl+S`       | Save                | `Ctrl+,`       | Settings    |
 
 ## Your data
 
-There is no server, no account and no telemetry. The app connects to GitHub only if you add a token. Each AI tool connects by itself, with the account you already use.
+There is no server, no account and no telemetry. The app connects to GitHub to look for new versions, which you can turn off in Settings, and for pull requests if you add a token. Each AI tool connects by itself, with the account you already use.
 
 - Sessions and usage are read from `~/.claude/projects` and `~/.codex/sessions`.
-- Projects and settings are in the data folder of the app. The system encrypts the GitHub token, and the app never reads the credentials of git.
+- Spaces and settings are in the data folder of the app. The system encrypts the GitHub token, and the app never reads the credentials of git.
+- A pasted picture is saved in a private temporary folder, outside your spaces, so the AI can read it.
 - A local log keeps errors, slow actions and the names of the buttons you click. It never holds tokens or your messages.
 
 More in [Security](SECURITY.md).

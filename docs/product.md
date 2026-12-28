@@ -2,7 +2,7 @@
 
 ## In one sentence
 
-An agentic development environment (ADE): one window for every project and every AI. It replaces having many VS Code windows open, and puts the AI agents at the center, with the editor, the terminal and git at hand to check their work.
+An agentic development environment (ADE): one window for every space and every AI. A space is a project: one or several folders, with or without git. It replaces having many VS Code windows open, and puts the AI agents at the center, with the editor, the terminal and git at hand to check their work.
 
 ## Who it is for
 
@@ -11,10 +11,11 @@ Developers and architects who work on many projects at once, sometimes hundreds.
 ## Principles
 
 - **Familiar structure, own identity.** Side bar, tabs, terminal and shortcuts work as in VS Code. The look is Midnight: dark, calm, plain line icons, with a drawing for each kind of file and folder. No emojis.
-- **Made for hundreds of projects.** Search first, recent on top, no decoration per project, limited background work.
+- **Made for hundreds of spaces.** Search first, recent on top, no decoration per space, limited background work.
+- **Agents at the center.** The Agents page shows every session running now, and the ones that wait for you come first. Awake keeps the screen on while they work.
 - **Any AI.** The person chooses. Each AI uses its own tool and account.
 - **The person decides.** Nothing is added, pushed, approved or merged without a click.
-- **Private.** Everything stays on the computer. There is no server, no account and no telemetry.
+- **Private.** Everything stays on the computer. There is no server, no account and no telemetry. The app asks GitHub for new versions, unless the person turns it off.
 - **English and Spanish**, following the language of the system.
 
 ## Out of scope

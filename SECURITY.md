@@ -11,7 +11,7 @@ A repository, a pull request or a session file can come from anyone. Opening one
 - **Looking is safe.** Status, differences and history do not run the filters, hooks or monitors that a repository names, and programs are never taken from the folder of a project.
 - **You act on what you saw.** Approve, merge and review carry the commit on the screen. If the pull request changed, approving and merging stop.
 - **The interface has no access to Node.** It talks to the main process through one channel, and Zod validates every command.
-- **Files stay inside your projects.** Links that lead outside are refused.
+- **Files stay inside your spaces.** Links that lead outside are refused.
 - **The system encrypts the GitHub token.** The interface never receives it, and it is not in the log.
 - A strict content security policy blocks remote scripts. External links open in your browser.
 - AI never approves, merges or pushes by itself.
