@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-28
+
 ### Changed
 
 - Folders and workspace files are chosen in the dialog of the system, in place of the one of the app.
