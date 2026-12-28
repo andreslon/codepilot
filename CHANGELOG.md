@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-28
+
 ### Added
 
 - The app looks for new versions in the GitHub releases. Windows and the AppImage install them now, when the app closes, or later. macOS and the `.deb` offer the installer. Settings can make it automatic or turn it off.
