@@ -4,7 +4,7 @@ import { readFile, realpath, rm, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import type { Branch, Commit, GitChange, GitStatus, Stash } from '../shared/contract';
 import { StudioError } from './errors';
-import { assertInside, same } from './paths';
+import { assertInside, isInside, same } from './paths';
 import { namesNetwork } from './repo-config';
 import { run, type RunResult } from './run';
 
@@ -17,8 +17,15 @@ const SAFE = [
   'core.quotepath=false',
   'log.showSignature=false',
   'safe.bareRepository=explicit',
+  // Before git 2.45, looking at a missing object could fetch it, with the ssh program that the repository names.
+  'protocol.allow=never',
 ].flatMap((c) => ['-c', c]);
 const NO_HOOKS = ['-c', 'core.hooksPath=/dev/null'];
+/** The copies of pull requests hold the code of strangers. */
+let copies: string | null = null;
+export function setCopies(folder: string): void {
+  copies = folder;
+}
 const MAX_TEXT = 5 * 1024 * 1024;
 /** Hooks can run the tests of a project, and stopping git halfway leaves its lock behind. */
 const WRITE_MS = 30 * 60_000;
@@ -80,7 +87,9 @@ async function write(
   args: string[],
   o: { input?: string; timeout?: number } = {},
 ): Promise<string> {
-  const r = await run('git', args, {
+  // A relative hooksPath, as husky sets, would take the hooks of the pull request in its copy.
+  const stranger = copies !== null && isInside(copies, cwd);
+  const r = await run('git', stranger ? [...NO_HOOKS, '-c', 'core.fsmonitor=false', ...args] : args, {
     cwd,
     timeout: WRITE_MS,
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
@@ -348,7 +357,9 @@ export function parseGithub(url: string): string | null {
     /^(?:https?:\/\/(?:[^@/]*@)?(?:www\.)?github\.com\/|(?:ssh:\/\/)?git@(?:ssh\.)?github\.com(?::443)?[:/])([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(
       url.trim(),
     );
-  return m?.[1] ?? null;
+  // A name of only dots would lead the token to another address of the API.
+  const name = m?.[1];
+  return name && !name.split('/').some((x) => /^\.+$/.test(x)) ? name : null;
 }
 export async function githubName(path: string): Promise<string | null> {
   const r = await read(path, ['config', '--get', 'remote.origin.url']);

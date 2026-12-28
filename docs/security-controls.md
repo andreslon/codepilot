@@ -22,7 +22,8 @@ Known limits:
 - `bun audit` can report packages used only to build the installers (`electron-builder`). They are not in the app and only read files of this repository.
 - The limits on paths protect from mistakes and from content of others. They do not hold back an interface that an attacker controls, because the interface can add a project and open a terminal. The content security policy is what keeps foreign code out of it.
 - The copy of a pull request can bring its own `.claude` folder, with hooks. The AI tool decides whether to trust it, so read what it asks before accepting.
-- Git 2.31 is the oldest that the app reads with. Git 2.45 or later also refuses to download missing objects while looking, so prefer it.
+- Git 2.31 is the oldest that the app reads with. Reads also turn off every transport, so a missing object is never downloaded, whatever the version.
+- In the copy of a pull request, git runs no hook and no fsmonitor, also when committing or switching: a relative `core.hooksPath`, as husky sets, would point to the hooks of the pull request.
 - The `runAsNode` fuse stays on because `node-pty` needs it to close terminals on Windows.
 
 ## SOC 2

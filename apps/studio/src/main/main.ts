@@ -12,6 +12,7 @@ import { fixPath, NO_SIGNATURE } from './ai';
 import { Attention } from './attention';
 import { createCommands, sessionsNow, type Look } from './commands';
 import { StudioError } from './errors';
+import { setCopies } from './git';
 import { Log } from './log';
 import { isInside } from './paths';
 import { replaceInThread, Searcher } from './search';
@@ -123,6 +124,7 @@ async function start(): Promise<void> {
   const store = new Store(join(data, 'studio.json'));
   const worktrees = join(data, 'worktrees');
   mkdirSync(worktrees, { recursive: true });
+  setCopies(worktrees);
   const noSignature = join(data, 'claude-unsigned.json');
   writeFileSync(noSignature, NO_SIGNATURE);
   const language = () => {

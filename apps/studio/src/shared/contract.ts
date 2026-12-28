@@ -64,7 +64,11 @@ const none = z.undefined();
 const repo = z.object({ path });
 const files = z.object({ path, files: z.array(path).min(1).max(5000) });
 const sha = z.string().regex(/^[0-9a-f]{40,64}$/);
-const pr = z.object({ repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/), number: z.number().int().positive() });
+/** owner/name. A name of only dots would lead the token to another address of the API. */
+const pr = z.object({
+  repo: z.string().regex(/^(?!\.+\/)[\w.-]+\/(?!\.+$)[\w.-]+$/),
+  number: z.number().int().positive(),
+});
 
 export const INPUTS = {
   'app.info': none,
@@ -147,8 +151,9 @@ export const INPUTS = {
   'term.create': z.object({
     cwd: path,
     projectId: id.nullish(),
-    cols: z.number().int(),
-    rows: z.number().int(),
+    // Only an upper limit: a terminal that is still hidden measures 0.
+    cols: z.number().int().max(1000),
+    rows: z.number().int().max(1000),
   }),
   'term.write': z.object({ id, data: z.string().max(1_000_000) }),
   'term.resize': z.object({

@@ -1,11 +1,12 @@
 /** Folder inspection: git, GitHub name, stack and the AI files each folder already has. */
 import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { FolderInfo } from '../shared/contract';
 import { HEAVY } from './files';
 import { parseJsonc } from './jsonc';
 import { isNetwork } from './paths';
+import { readHead } from './read-head';
 import { githubName, status } from './git';
 import { scanFolder } from './kit';
 
@@ -32,12 +33,14 @@ const LIBS: [string, string][] = [
   ['electron', 'Electron'],
 ];
 
+const MAX_PACKAGE = 1024 * 1024;
 async function stackOf(dir: string): Promise<string[]> {
   const names = await readdir(dir).catch(() => [] as string[]);
   const found = STACK.filter(([re]) => names.some((n) => re.test(n))).map(([, s]) => s);
   if (!names.includes('package.json')) return found;
-  const pkg = await readFile(join(dir, 'package.json'), 'utf8')
-    .then((t) => JSON.parse(t) as Record<string, Record<string, string>>)
+  // A repository can hold a package.json of any size.
+  const pkg = await readHead(join(dir, 'package.json'), MAX_PACKAGE)
+    .then((t) => (t && !t.cut ? (JSON.parse(t.text) as Record<string, Record<string, string>>) : null))
     .catch(() => null);
   const deps = { ...pkg?.dependencies, ...pkg?.devDependencies };
   const lib = LIBS.find(([d]) => d in deps);

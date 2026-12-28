@@ -183,6 +183,8 @@ describe('parsers', () => {
     expect(git.parseGithub('https://user:secret@github.com/acme/api.git')).toBe('acme/api');
     expect(git.parseGithub('git@github.com:acme/api.js.git\n')).toBe('acme/api.js');
     expect(git.parseGithub('https://gitlab.com/acme/api.git')).toBeNull();
+    expect(git.parseGithub('https://github.com/../x')).toBeNull();
+    expect(git.parseGithub('git@github.com:acme/..')).toBeNull();
     expect(git.parseGithub('https://evil.com/github.com/acme/api')).toBeNull();
   });
 });
