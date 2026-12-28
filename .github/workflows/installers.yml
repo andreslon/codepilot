@@ -45,7 +45,9 @@ jobs:
       # The hardened runtime would then refuse the libraries of the app itself.
       - run: bun run dist ${{ runner.os == 'macOS' && '-c.mac.identity=- -c.mac.hardenedRuntime=false' || '' }}
       # The updater reads them. electron-builder writes them after its last hook.
+      # macOS needs none: without a Developer ID the app cannot replace itself, so it reads the release.
       - name: Add what the updater reads
+        if: runner.os != 'macOS'
         shell: bash
         run: cp apps/studio/release/latest*.yml installers/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -75,7 +77,25 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           ls -l installers
+          v="${GITHUB_REF_NAME#v}"
+          cat > notes.md <<EOF
+          ## Download
+
+          | System                   | File                                 |
+          | ------------------------ | ------------------------------------ |
+          | macOS, Apple silicon     | \`CodePilot-Studio-$v-arm64.dmg\`     |
+          | macOS, Intel             | \`CodePilot-Studio-$v-x64.dmg\`       |
+          | Windows                  | \`CodePilot-Studio-Setup-$v.exe\`     |
+          | Linux                    | \`CodePilot-Studio-$v-x86_64.AppImage\` |
+          | Debian, Ubuntu           | \`CodePilot-Studio-$v-amd64.deb\`     |
+
+          The \`.yml\` and \`.blockmap\` files are for the updater of the app: there is no need to download them.
+
+          The installers are not signed yet. On macOS, if the app does not open, choose Done, then Open Anyway in System Settings > Privacy & Security. On Windows, SmartScreen asks you to confirm.
+
+          EOF
           gh release create "$GITHUB_REF_NAME" installers/* \
             --verify-tag \
             --title "CodePilot Studio $GITHUB_REF_NAME" \
+            --notes-file notes.md \
             --generate-notes
