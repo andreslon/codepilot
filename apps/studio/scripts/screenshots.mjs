@@ -252,7 +252,7 @@ const shot = async (name) => {
   await sleep(1500);
   const { result } = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(out, `${name}.png`), Buffer.from(result.data, 'base64'));
-  console.log(`docs/images/${name}.png`);
+  process.stdout.write(`docs/images/${name}.png\n`);
 };
 
 try {
