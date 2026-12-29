@@ -178,6 +178,7 @@ export const INPUTS = {
   'git.unstage': files,
   'git.discard': files,
   'git.commit': z.object({ path, message: z.string().trim().min(1).max(10_000) }),
+  'git.message': z.object({ path, ai: AiIdSchema }),
   'git.log': z.object({ path, limit: z.number().int().min(1).max(1000), all: z.boolean().optional() }),
   'git.commitFiles': z.object({ path, sha: ref }),
   'git.branches': repo,
@@ -567,6 +568,7 @@ export interface Outputs {
   'git.unstage': void;
   'git.discard': void;
   'git.commit': void;
+  'git.message': string;
   'git.log': Commit[];
   'git.commitFiles': GitChange[];
   'git.branches': Branch[];
@@ -617,6 +619,30 @@ export interface Outputs {
 export type Command = keyof typeof INPUTS;
 export type Input<C extends Command> = z.infer<(typeof INPUTS)[C]>;
 
+/** What the menu bar of macOS asks the window to do. */
+export type MenuAction =
+  | 'newSpace'
+  | 'newSession'
+  | 'newTerminal'
+  | 'closeTab'
+  | 'commands'
+  | 'files'
+  | 'search'
+  | 'spaces'
+  | 'side'
+  | 'panel'
+  | 'changes'
+  | 'right'
+  | 'down'
+  | 'home'
+  | 'agents'
+  | 'usage'
+  | 'settings'
+  | 'next'
+  | 'previous'
+  | 'tour'
+  | 'keys'
+  | 'log';
 export type ClonePhase = 'connect' | 'count' | 'compress' | 'receive' | 'resolve' | 'checkout';
 export interface Events {
   'term.data': { id: string; data: string };
@@ -628,6 +654,7 @@ export interface Events {
   'usage.progress': { done: number; total: number };
   /** What the clone does now, and how far it is, from 0 to 100. */
   'clone.progress': { phase: ClonePhase; percent: number };
+  'menu.run': { action: MenuAction };
   'open.session': { id: string };
   /** Something failed in the main process. The details are in the log. */
   'app.problem': null;

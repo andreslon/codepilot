@@ -37,19 +37,23 @@ bun run dev
 
 ## Qué puedes hacer
 
-|                     |                                                                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Espacios**        | Una o varias carpetas cada uno, con o sin git. Pensado para cientos: búsqueda, recientes primero y `Ctrl+O` para cambiar. Abre archivos `.code-workspace`. |
-| **Sesiones de IA**  | Como conversación o terminal. Encuentra las que ya tienes y las continúa (Claude y Codex). Pega o arrastra imágenes y archivos.                            |
-| **Agentes**         | Todas las sesiones en curso, en todos los espacios, primero las que te esperan.                                                                            |
-| **Código**          | Editor, búsqueda, terminales, cambios, historial y ramas. Arrastra una pestaña, un archivo o una sesión a un borde para ver varios a la vez.               |
-| **Pull requests**   | Leer, revisar con IA en una copia aparte, comentar, aprobar y hacer merge. Solo tú apruebas y haces merge.                                                 |
-| **Skills**          | Los subagentes, skills, reglas e instrucciones de cada espacio y los compartidos. Crea nuevos para Claude y Codex.                                         |
-| **Uso**             | Tokens, sesiones y modelos por día y espacio, con recomendaciones.                                                                                         |
-| **Despierto**       | Un clic mantiene la pantalla encendida mientras los agentes trabajan, para que el equipo no se bloquee.                                                    |
-| **Actualizaciones** | Las versiones nuevas llegan de los releases de GitHub. Instala ahora, al cerrar la app o después.                                                          |
+|                     |                                                                                                                                                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Espacios**        | Una o varias carpetas cada uno, con o sin git. Están en el borde izquierdo, con un punto verde cuando uno está en uso y naranja cuando te espera. `Ctrl+O` busca entre cientos. Abre archivos `.code-workspace`.             |
+| **Sesiones de IA**  | Como conversación o terminal. Encuentra las que ya tienes y las continúa (Claude y Codex). Pega o arrastra imágenes y archivos.                                                                                              |
+| **Agentes**         | Todas las sesiones en curso, en todos los espacios, primero las que te esperan.                                                                                                                                              |
+| **Código**          | Editor, búsqueda, terminales, cambios, historial y ramas. La IA del espacio escribe el mensaje del commit, con el estilo del repositorio. Arrastra una pestaña, un archivo o una sesión a un borde para ver varios a la vez. |
+| **En cada espacio** | Sus propias páginas junto a los espacios: Código, Sesiones (filtra por estado, rama o palabras), Git, Terminales una al lado de otra, pull requests, skills y uso.                                                           |
+| **Pull requests**   | Leer, revisar con IA en una copia aparte, comentar, aprobar y hacer merge. Solo tú apruebas y haces merge.                                                                                                                   |
+| **Skills**          | Los subagentes, skills, reglas e instrucciones de cada espacio y los compartidos. Crea nuevos para Claude y Codex.                                                                                                           |
+| **Uso**             | Tokens, sesiones y modelos por día y espacio, con recomendaciones.                                                                                                                                                           |
+| **Despierto**       | Un clic mantiene la pantalla encendida mientras los agentes trabajan, para que el equipo no se bloquee.                                                                                                                      |
+| **Actualizaciones** | Las versiones nuevas llegan de los releases de GitHub. Instala ahora, al cerrar la app o después.                                                                                                                            |
+| **Barra de menú**   | En macOS, Archivo, Ver, Ir y Ayuda tienen las acciones de la ventana con sus atajos.                                                                                                                                         |
 
 ![Inicio: actividad de cada espacio, sesiones para continuar y recomendaciones](docs/images/home.png)
+
+![Las sesiones de un espacio, filtradas por estado y rama](docs/images/sessions.png)
 
 ![Uso: tokens por día, espacio y herramienta](docs/images/usage.png)
 

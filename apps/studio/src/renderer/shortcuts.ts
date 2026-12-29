@@ -1,6 +1,8 @@
 /** Every shortcut of the window, in one place: what runs it and how it is shown. */
 import { groupOf } from './parts/grid';
-import { closeTab, get, goto, newTerminal, set, splitTab, startSession } from './state';
+import type { MenuAction } from '../shared/contract';
+import { call } from './api';
+import { attempt, closeTab, get, goEverywhere, newTerminal, set, splitTab, startSession } from './state';
 
 interface Shortcut {
   /** Its text, under `keys`. */
@@ -45,7 +47,7 @@ export const SHORTCUTS: Shortcut[] = [
   { name: 'files', key: 'p', shift: false, run: () => set({ palette: 'files' }) },
   { name: 'commands', key: 'p', shift: true, run: () => set({ palette: 'commands' }) },
   { name: 'session', key: 'n', shift: true, run: () => void startSession() },
-  { name: 'settings', key: ',', run: () => goto('settings') },
+  { name: 'settings', key: ',', run: () => goEverywhere('settings') },
   { name: 'side', key: 'b', shift: false, inProject: true, run: () => set((s) => ({ side: !s.side })) },
   {
     name: 'search',
@@ -96,4 +98,38 @@ const SHOWN: Partial<Record<string, string>> = { Backquote: '`', Backslash: '\\'
 export function written(s: Shortcut): string {
   const key = `${s.shift ? 'Shift+' : ''}${SHOWN[s.key] ?? s.key.toUpperCase()}`;
   return s.ctrl ? `Ctrl+${key}` : keys(key);
+}
+
+/** What the menu bar of macOS asks for. The ones about a space need one open. */
+export function runMenu(action: MenuAction): void {
+  const { page, projectId } = get();
+  const id = page === 'project' && projectId ? projectId : null;
+  const inSpace = (run: (id: string) => void) => {
+    if (id) run(id);
+  };
+  const actions: Record<MenuAction, () => void> = {
+    newSpace: () => set({ editing: 'new', newFolders: [] }),
+    newSession: () => void startSession(),
+    newTerminal: () => void newTerminal(),
+    closeTab: () => inSpace(closeActive),
+    commands: () => set({ palette: 'commands' }),
+    files: () => set({ palette: 'files' }),
+    search: () => inSpace(() => set({ side: true, sideView: 'search' })),
+    spaces: () => set({ palette: 'projects' }),
+    side: () => inSpace(() => set((s) => ({ side: !s.side }))),
+    panel: () => inSpace(toggleTerminal),
+    changes: () => inSpace(() => set((s) => ({ aux: !s.aux }))),
+    right: () => inSpace((x) => split(x, 'right')),
+    down: () => inSpace((x) => split(x, 'bottom')),
+    home: () => goEverywhere('home'),
+    agents: () => goEverywhere('parallel'),
+    usage: () => goEverywhere('usage'),
+    settings: () => goEverywhere('settings'),
+    next: () => inSpace((x) => nextTab(x, 1)),
+    previous: () => inSpace((x) => nextTab(x, -1)),
+    tour: () => set({ help: 'tour' }),
+    keys: () => set({ help: 'keys' }),
+    log: () => void attempt(() => call('app.showLog')),
+  };
+  actions[action]();
 }

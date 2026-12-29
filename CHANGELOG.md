@@ -4,6 +4,22 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- The spaces sit on the left edge, as workspaces in a chat app: a tile with the initials and a short name, a green dot when one is in use and orange when it waits for you, and + to add one. Right click starts a session, edits or removes it.
+- Each space has its own bar: Code, Sessions, Git, Terminals, pull requests, skills and usage. Changing space keeps the page.
+- Sessions of a space can be filtered by state, branch and words. Git shows the changes next to the full history. Terminals shows every shell and AI of the space side by side.
+- On macOS, the menu bar has File, View, Go and Help, with the actions of the window and their shortcuts.
+- A button in the commit box writes the message with the AI of the space. It reads the staged changes, or all of them, and follows the instructions, commit skill and recent commits of the repository.
+- A space can be removed from its page or its list, and the list shows which ones have terminals running.
+- A clone shows how far it is and can be stopped. The new space takes the name of the repository.
+- A Terminal button in the top bar opens one in the space.
+
+### Changed
+
+- Home, Agents, Usage, Awake and Settings are in the first bar, about every space. The app opens at Home.
+- Opening a session continues it, and writing to a session that is not running continues it, without a button or a question.
+
 ## [0.2.6] - 2026-12-28
 
 ### Fixed

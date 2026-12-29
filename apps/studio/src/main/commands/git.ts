@@ -1,6 +1,9 @@
 /** Git in the folders of the projects. */
+import { unsigned } from '../../shared/signature';
+import { answer } from '../ai';
 import * as git from '../git';
 
+import { StudioError } from '../errors';
 import type { Group } from './context';
 import type { Guard } from './guard';
 
@@ -16,10 +19,38 @@ export function gitCommands(g: Guard): Group<'git'> {
     'git.unstage': (i) => git.unstage(g.inside(i.path), i.files),
     'git.discard': (i) => git.discard(g.inside(i.path), i.files),
     'git.commit': (i) => git.commit(g.inside(i.path), i.message),
+    'git.message': async (i) => {
+      const path = g.inside(i.path);
+      const { diff, recent } = await git.pending(path);
+      if (!diff.trim()) throw new StudioError('failed', 'Nothing to commit.');
+      return cleanMessage(await answer(i.ai, path, messagePrompt(diff, recent)));
+    },
     'git.log': (i) => git.log(g.inside(i.path), i.limit, i.all),
     'git.commitFiles': (i) => git.commitFiles(g.inside(i.path), i.sha),
     'git.branches': (i) => git.branches(g.inside(i.path)),
     'git.switch': (i) => git.switchTo(g.inside(i.path), i.branch, i.create),
     'git.sync': (i) => git.sync(g.inside(i.path), i.action),
   };
+}
+
+/** The repository decides the style: its instructions, a skill for commits, and its last commits. */
+export function messagePrompt(diff: string, recent: string): string {
+  return [
+    'Write the git commit message for the changes below.',
+    'Follow the commit conventions of this repository: its instructions, a skill or command for commit messages if there is one, and the style of its recent commits.',
+    'Answer with the message only: no quotes, no code fence, no explanation.',
+    'Never mention an AI, and add no Co-Authored-By line.',
+    recent && `Recent commits:\n${recent}`,
+    `Changes:\n${diff}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+/** Takes away a fence or quotes around the message, and any line where the AI names itself. */
+export function cleanMessage(text: string): string {
+  const bare = text
+    .trim()
+    .replace(/^```[\w-]*\n([\s\S]*?)\n```$/, '$1')
+    .replace(/^(["'`])([\s\S]*)\1$/, '$2');
+  return unsigned(bare).trim();
 }

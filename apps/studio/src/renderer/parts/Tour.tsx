@@ -1,7 +1,7 @@
 /** A short walk through the app: each step opens the real page and lights the part it talks about. */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { byActivity, get, goto, openProject, saveSettings, set, type State } from '../state';
+import { byActivity, get, openProject, saveSettings, set, type State, goEverywhere } from '../state';
 import { Button, Icon, showModal } from './ui';
 
 interface Step {
@@ -20,22 +20,27 @@ const work = () => {
   set({ side: true, aux: true, sideView: 'project' });
 };
 const STEPS: Step[] = [
-  { id: 'home', icon: 'home', target: '[data-tour=home]', go: () => goto('home') },
-  { id: 'find', icon: 'search', target: '.title .find, .title .att', go: () => goto('home') },
+  { id: 'home', icon: 'home', target: '[data-tour=home]', go: () => goEverywhere('home') },
+  { id: 'find', icon: 'search', target: '.title .find, .title .att', go: () => goEverywhere('home') },
   {
     id: 'projects',
     icon: 'folder-library',
-    target: '[data-tour=projects]',
-    go: () => goto('projects'),
+    target: '.spacebar .spaces',
+    go: () => goEverywhere('home'),
   },
   { id: 'sessions', icon: 'comment-discussion', target: '.sidetop', inProject: true, go: work },
   { id: 'center', icon: 'split-horizontal', target: '.groups', inProject: true, go: work },
   { id: 'changes', icon: 'source-control', target: '.aux', inProject: true, go: work },
-  { id: 'parallel', icon: 'robot', target: '[data-tour=parallel]', go: () => goto('parallel') },
-  { id: 'pulls', icon: 'git-pull-request', target: '[data-tour=pulls]', go: () => goto('pulls') },
-  { id: 'kit', icon: 'book', target: '[data-tour=kit]', go: () => goto('kit') },
-  { id: 'usage', icon: 'graph', target: '[data-tour=usage]', go: () => goto('usage') },
-  { id: 'settings', icon: 'settings-gear', target: '[data-tour=settings]', go: () => goto('settings') },
+  { id: 'pulls', icon: 'git-pull-request', target: '[data-tour=pulls]', inProject: true, go: work },
+  { id: 'kit', icon: 'book', target: '[data-tour=kit]', inProject: true, go: work },
+  { id: 'parallel', icon: 'robot', target: '[data-tour=parallel]', go: () => goEverywhere('parallel') },
+  { id: 'usage', icon: 'graph', target: '[data-tour=usage]', go: () => goEverywhere('usage') },
+  {
+    id: 'settings',
+    icon: 'settings-gear',
+    target: '[data-tour=settings]',
+    go: () => goEverywhere('settings'),
+  },
 ];
 
 const CARD = { width: 340, height: 230, gap: 14 };

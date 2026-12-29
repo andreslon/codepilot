@@ -4,7 +4,7 @@ import { Badge } from '../../affect/badge';
 import { useTranslation } from 'react-i18next';
 import type { PullRow } from '../../../shared/contract';
 import { call, useLoad } from '../../api';
-import { attempt, goto, useApp, openPull, useScope } from '../../state';
+import { attempt, useApp, openPull, useScope, goEverywhere } from '../../state';
 import { ago, Button, Failed, H2, Icon, Link, Segmented, Skeleton, Empty, SearchField } from '../../parts/ui';
 import { About, SeeAll } from '../Home';
 import { GitHubForm, tokenFor } from '../Settings';
@@ -116,7 +116,7 @@ export function PullList() {
         <About />
         <span className="sp" />
         {login && (
-          <Button icon="settings-gear" onClick={() => goto('settings')}>
+          <Button icon="settings-gear" onClick={() => goEverywhere('settings')}>
             {t('pulls.tokens')}
           </Button>
         )}

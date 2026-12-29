@@ -464,3 +464,19 @@ export async function worktree(path: string, target: string, prNumber: number, s
 export async function removeWorktree(path: string, target: string): Promise<void> {
   await write(path, ['worktree', 'remove', target]).catch(() => {});
 }
+
+const LIMIT = 60_000;
+/** What a commit would take, as text for an AI: the staged changes, or every change when none is. */
+export async function pending(path: string): Promise<{ diff: string; recent: string }> {
+  const flags = ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--stat', '--patch'];
+  const staged = await read(path, [...flags, '--cached'], { max: LIMIT * 4 });
+  let diff = staged.out;
+  if (!diff.trim()) {
+    const all = await read(path, flags, { max: LIMIT * 4 });
+    const fresh = await read(path, ['ls-files', '--others', '--exclude-standard']);
+    const added = fresh.out.trim();
+    diff = all.out + (added ? `\nNew files:\n${added}\n` : '');
+  }
+  const log = await read(path, ['log', '-15', '--format=%s']);
+  return { diff: diff.slice(0, LIMIT), recent: log.code === 0 ? log.out.trim() : '' };
+}

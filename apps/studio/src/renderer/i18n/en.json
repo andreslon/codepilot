@@ -48,7 +48,11 @@
     "sidebar": "Side bar",
     "changes": "Changes",
     "terminal": "Terminal",
-    "resize": "Resize. Double click for the usual size"
+    "resize": "Resize. Double click for the usual size",
+    "code": "Code of this space",
+    "sessions": "Sessions",
+    "git": "Git",
+    "terms": "Terminals"
   },
   "strip": {
     "waiting": "needs permission",
@@ -248,7 +252,8 @@
     "stashes": "Changes put away",
     "unstash": "Bring back",
     "unstashed": "Your changes are back",
-    "noStash": "There is nothing put away, and no changes to put away."
+    "noStash": "There is nothing put away, and no changes to put away.",
+    "write": "Write the message with {{ai}}"
   },
   "term": {
     "dropHere": "Drop to write its path",
@@ -541,7 +546,11 @@
     "kit": "Skills",
     "usage": "Usage",
     "settings": "Settings",
-    "projects": "Spaces"
+    "projects": "Spaces",
+    "code": "Code",
+    "sessions": "Sessions",
+    "git": "Git",
+    "terms": "Terms"
   },
   "projects": {
     "find": "Find a space",
@@ -570,7 +579,36 @@
   },
   "system": {
     "waiting": "Needs your permission",
-    "ready": "Finished its turn"
+    "ready": "Finished its turn",
+    "menu": {
+      "file": "File",
+      "newSpace": "New space…",
+      "newSession": "New session",
+      "newTerminal": "New terminal",
+      "closeTab": "Close tab",
+      "view": "View",
+      "commands": "Commands…",
+      "files": "Go to file…",
+      "search": "Search in the space",
+      "spaces": "Switch space…",
+      "side": "Side bar",
+      "panel": "Terminal panel",
+      "changes": "Changes",
+      "right": "Split to the right",
+      "down": "Split down",
+      "go": "Go",
+      "home": "Home",
+      "agents": "Agents",
+      "usage": "Usage",
+      "settings": "Settings",
+      "next": "Next tab",
+      "previous": "Previous tab",
+      "help": "Help",
+      "tour": "Guided tour",
+      "keys": "Keyboard shortcuts",
+      "log": "Show the log of problems",
+      "site": "CodePilot on GitHub"
+    }
   },
   "themes": {
     "title": "Color theme",
@@ -634,7 +672,7 @@
     "find": "Find anything",
     "findText": "Files, sessions, spaces and commands. When an AI needs you, it tells you here.",
     "projects": "All your spaces",
-    "projectsText": "Add folders, clone repositories, or join several folders in one space. With hundreds, just search.",
+    "projectsText": "Each space is a tile on the left edge: click one to work in it, + adds one. Add folders, clone repositories, or join several folders in one space.",
     "sessions": "AI sessions",
     "sessionsText": "Start a session or continue an old one, with the AI you prefer. Use it as a chat or as a terminal.",
     "center": "Your work area",
@@ -713,5 +751,14 @@
     "readyStatus": "Version {{version}} is ready to install.",
     "availableStatus": "Version {{version}} is out.",
     "errorStatus": "Could not look for new versions. The log has the details."
+  },
+  "sessions": {
+    "all": "All",
+    "open": "Open",
+    "waiting": "Waiting",
+    "find": "Find a session",
+    "branch": "Branch",
+    "anyBranch": "Any branch",
+    "none": "No session matches."
   }
 }

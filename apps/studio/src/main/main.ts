@@ -4,7 +4,6 @@ import {
   BrowserWindow,
   dialog,
   ipcMain,
-  Menu,
   net,
   powerSaveBlocker,
   protocol,
@@ -30,6 +29,7 @@ import { isInside } from './paths';
 import { replaceInThread, Searcher } from './search';
 import { Store } from './store';
 import { Terminals } from './terminals';
+import { setMenu } from './menu';
 import { Updater } from './updater';
 import { UsageIndex } from './usage/usage';
 import { Watchers } from './watchers';
@@ -294,11 +294,7 @@ async function start(): Promise<void> {
   });
 
   // macOS needs a menu for copy, paste and quit. Elsewhere the interface has its own.
-  Menu.setApplicationMenu(
-    process.platform === 'darwin'
-      ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
-      : null,
-  );
+  setMenu(text().menu, (action) => send('menu.run', { action }));
   win = openWindow(log, store.settings.look ?? DARK);
   updater.start();
   app.on('second-instance', () => {

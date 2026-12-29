@@ -12,7 +12,18 @@ import type {
 import { call } from '../api';
 import { sync, type Grid } from '../parts/grid';
 
-export type Page = 'home' | 'usage' | 'pulls' | 'kit' | 'parallel' | 'settings' | 'projects' | 'project';
+export type Page =
+  | 'home'
+  | 'usage'
+  | 'pulls'
+  | 'kit'
+  | 'parallel'
+  | 'settings'
+  | 'projects'
+  | 'project'
+  | 'sessions'
+  | 'git'
+  | 'terms';
 export type Tab =
   | { kind: 'file'; path: string }
   | { kind: 'diff'; repo: string; file: string; staged?: boolean; sha?: string }

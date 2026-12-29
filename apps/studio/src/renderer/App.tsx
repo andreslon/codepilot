@@ -7,6 +7,7 @@ import { Changes } from './parts/Changes';
 import { Motion } from './parts/Motion';
 import { Palette } from './parts/Palette';
 import { UpdateCard } from './parts/Update';
+import { SpaceBar, shortName } from './parts/SpaceBar';
 import { Sash } from './parts/Sash';
 import { Side } from './parts/Side';
 import { Bubbles } from './parts/Bubbles';
@@ -37,13 +38,15 @@ import { Projects } from './pages/Projects';
 import { Pulls } from './pages/pulls';
 import { SettingsPage } from './pages/Settings';
 import { UsagePage } from './pages/Usage';
+import { SpaceGit } from './pages/SpaceGit';
+import { SpaceSessions } from './pages/SpaceSessions';
+import { SpaceTerms } from './pages/SpaceTerms';
 import { Welcome } from './pages/Welcome';
-import { keys, onKey } from './shortcuts';
+import { keys, onKey, runMenu } from './shortcuts';
 import {
   ask,
   attempt,
   get,
-  goto,
   needsYou,
   newTerminal,
   openFile,
@@ -59,8 +62,11 @@ import {
   type Tab,
   useRepos,
   useScope,
+  goEverywhere,
 } from './state';
 import { isIn } from './paths';
+
+window.studio.on('menu.run', ({ action }) => runMenu(action));
 
 function Strip() {
   const { t } = useTranslation();
@@ -89,47 +95,28 @@ function Strip() {
   );
 }
 
-/** What every page is about: the project the person chose, or all of them. Next to it, a new one. */
+/** Opens a terminal in the space on screen. The spaces themselves are on the left edge. */
 function Scope() {
   const { t } = useTranslation();
   const scope = useScope();
-  const edited = useApp((s) => s.projects.find((p) => p.id === s.editing));
-  const adding = useApp((s) => s.editing === 'new');
-  const name = (edited ?? scope)?.name;
+  if (!scope) return null;
   return (
-    <>
-      <button
-        type="button"
-        className={cx('scope', name && 'one')}
-        data-tour="scope"
-        aria-haspopup="dialog"
-        aria-label={`${t('projects.switch')}: ${name ?? t('scope.all')}`}
-        title={t('projects.switch')}
-        onClick={() => set({ palette: 'projects' })}
-      >
-        <Icon n={name ? 'folder-opened' : 'globe'} />
-        <b className="ell">{name ?? t('scope.all')}</b>
-        <Icon n="chevron-down" c="mut" />
-      </button>
-      <Button
-        icon="add"
-        className="newproject"
-        disabled={adding}
-        onClick={() => set({ editing: 'new', newFolders: [] })}
-      >
-        {t('nav.addProject')}
-      </Button>
-      {name && (
-        <Button icon="terminal" className="newproject" title={keys('J')} onClick={() => void newTerminal()}>
-          {t('nav.terminal')}
-        </Button>
-      )}
-    </>
+    <Button icon="terminal" className="newproject" title={keys('J')} onClick={() => void newTerminal()}>
+      {t('nav.terminal')}
+    </Button>
   );
 }
 
-const PAGES: [Page, string, string][] = [
+/** Pages about every space. */
+const GLOBAL: [Page, string, string][] = [
   ['parallel', 'robot', 'nav.parallel'],
+  ['usage', 'graph', 'nav.usage'],
+];
+/** Pages of the space chosen on the left, after its code. */
+const OWN: [Page, string, string][] = [
+  ['sessions', 'comment-discussion', 'nav.sessions'],
+  ['git', 'source-control', 'nav.git'],
+  ['terms', 'terminal', 'nav.terms'],
   ['pulls', 'git-pull-request', 'nav.pulls'],
   ['kit', 'book', 'nav.kit'],
   ['usage', 'graph', 'nav.usage'],
@@ -169,60 +156,106 @@ function RailButton({
     </button>
   );
 }
+/** Pages of the space chosen on the left. */
+const IN_SPACE: Page[] = ['project', 'pulls', 'kit', 'sessions', 'git', 'terms', 'usage'];
+
+function Nav() {
+  const { t } = useTranslation();
+  const page = useApp((s) => s.page);
+  const editing = useApp((s) => s.editing);
+  const awake = useApp((s) => s.awake);
+  const scope = useScope();
+  const inSpace = useInSpace();
+  const edited = editing && editing !== 'new' ? editing : null;
+  const active = inSpace ? (edited ?? scope?.id ?? null) : null;
+  return (
+    <SpaceBar
+      active={active}
+      top={
+        <RailButton
+          tour="home"
+          icon="home"
+          label={t('nav.home')}
+          name={t('nav.home')}
+          on={page === 'home' && !editing}
+          run={() => goEverywhere('home')}
+        />
+      }
+      bottom={
+        <>
+          {GLOBAL.map(([key, icon, label]) => (
+            <RailButton
+              key={key}
+              tour={key}
+              icon={icon}
+              label={t(label)}
+              name={t(`short.${key}`)}
+              on={page === key && !editing && !inSpace}
+              run={() => goEverywhere(key)}
+            />
+          ))}
+          <span className="sp" />
+          <RailButton
+            tour="awake"
+            icon="coffee"
+            label={t(awake ? 'nav.awakeOn' : 'nav.awake')}
+            name={t('short.awake')}
+            on={awake}
+            run={() => void attempt(async () => set({ awake: await call('app.awake', { on: !awake }) }))}
+          />
+          <RailButton
+            tour="settings"
+            icon="settings-gear"
+            label={t('nav.settings')}
+            name={t('short.settings')}
+            on={page === 'settings' && !editing}
+            run={() => goEverywhere('settings')}
+          />
+        </>
+      }
+    />
+  );
+}
+/** Whether the page belongs to the space chosen on the left, so its own pages show next to it. */
+function useInSpace(): boolean {
+  const page = useApp((s) => s.page);
+  const editing = useApp((s) => s.editing);
+  const scope = useScope();
+  return Boolean(scope && (IN_SPACE.includes(page) || (editing && editing !== 'new')));
+}
+/** The pages of one space, under its name. */
 function Rail() {
   const { t } = useTranslation();
   const page = useApp((s) => s.page);
   const editing = useApp((s) => s.editing);
-  const wait = useApp((s) => s.sessions.some((x) => x.projectId && x.state === 'waiting'));
-  const awake = useApp((s) => s.awake);
-  const id = useScope()?.id;
+  const scope = useScope();
+  const wait = useApp((s) => s.sessions.some((x) => x.projectId === scope?.id && x.state === 'waiting'));
+  if (!scope) return null;
   return (
-    <nav className="rail" aria-label={t('nav.projects')}>
-      <RailButton
-        tour="home"
-        icon="home"
-        label={t('nav.home')}
-        name={t('nav.home')}
-        on={page === 'home' && !editing}
-        run={() => goto('home')}
-      />
+    <nav className="rail" aria-label={scope.name}>
+      <small className="rail-head" title={scope.name}>
+        {shortName(scope.name)}
+      </small>
       <RailButton
         tour="projects"
-        icon="folder-library"
-        label={t('nav.projects')}
-        name={t('short.projects')}
-        on={editing !== null || page === 'projects' || page === 'project'}
+        icon="code"
+        label={t('nav.code')}
+        name={t('short.code')}
+        on={page === 'project' || editing === scope.id}
         mark={wait}
-        run={() => (id && (editing || page !== 'project') ? openProject(id) : goto('projects'))}
+        run={() => openProject(scope.id)}
       />
-      {PAGES.map(([id, icon, label]) => (
+      {OWN.map(([key, icon, label]) => (
         <RailButton
-          key={id}
-          tour={id}
+          key={key}
+          tour={key === 'usage' ? 'space-usage' : key}
           icon={icon}
           label={t(label)}
-          name={t(`short.${id}`)}
-          on={page === id && !editing}
-          run={() => goto(id)}
+          name={t(`short.${key}`)}
+          on={page === key && !editing}
+          run={() => set({ page: key, editing: null, pull: null })}
         />
       ))}
-      <span className="sp" />
-      <RailButton
-        tour="awake"
-        icon="coffee"
-        label={t(awake ? 'nav.awakeOn' : 'nav.awake')}
-        name={t('short.awake')}
-        on={awake}
-        run={() => void attempt(async () => set({ awake: await call('app.awake', { on: !awake }) }))}
-      />
-      <RailButton
-        tour="settings"
-        icon="settings-gear"
-        label={t('nav.settings')}
-        name={t('short.settings')}
-        on={page === 'settings' && !editing}
-        run={() => goto('settings')}
-      />
     </nav>
   );
 }
@@ -428,7 +461,7 @@ function Status() {
         </button>
       )}
       {working > 0 && (
-        <button type="button" className="mut" onClick={() => goto('parallel')}>
+        <button type="button" className="mut" onClick={() => goEverywhere('parallel')}>
           <Icon n="loading" c="spin" /> {t('status.working', { count: working })}
         </button>
       )}
@@ -483,6 +516,9 @@ const VIEWS: Record<Page, () => React.ReactNode> = {
   pulls: Pulls,
   kit: Kit,
   usage: UsagePage,
+  sessions: SpaceSessions,
+  git: SpaceGit,
+  terms: SpaceTerms,
   settings: SettingsPage,
 };
 
@@ -496,6 +532,7 @@ export function App() {
   const palette = useApp((s) => s.palette);
   const help = useApp((s) => s.help);
   const inProject = page === 'project' && !editing;
+  const inSpace = useInSpace();
   const layout = useApp((s) => `${Number(s.side)}${Number(s.panel)}${Number(s.aux)}`);
   const [over, setOver] = useState(false);
   useLeaving();
@@ -584,8 +621,9 @@ export function App() {
         </span>
       </header>
       {welcomed ? (
-        <div className="body">
-          <Rail />
+        <div className={cx('body', !inSpace && 'solo')}>
+          <Nav />
+          {inSpace && <Rail />}
           <main>
             <Guard id={`${page}${editing}`}>
               {editing ? <ProjectForm key={editing} id={editing} /> : <View />}

@@ -37,7 +37,7 @@ What every change follows. CI checks what a machine can check.
 - Design each view for hundreds of spaces: search, recent first, limits. The interface says _space_, the code says _project_.
 - Folders and files are chosen in the dialog of the system, with `fs.pick`. Every other dialog is ours: use `ask` and `notify`, never the ones of the system or the browser. `title` and `required` already have the look of the app.
 - Text contrast is at least 4.5:1. Focus is visible, Escape closes dialogs, and `prefers-reduced-motion` is respected.
-- Every page is about the project chosen in the top bar, or about all of them. Read it with `useScope`; never add another project selector to a page.
+- The first bar on the left holds the spaces between the pages about all of them: Home, Agents, Usage, Awake and Settings. Open those with `goEverywhere`. The second bar appears only inside a space, with its own pages. Read the space with `useScope`; never add another project selector to a page.
 - Buttons, fields, selects, switches, badges and tool cards come from `renderer/affect` (affectUI, MIT, copied from commit `7d3bca6`), through `parts/ui.tsx` when it has a wrapper. Their colors are the `--aui-*` variables at the end of `styles.css`.
 - Animations are Lottie, written in `motion.ts` and played with `Motion`. Use them for empty views and the welcome, never next to work in progress. Only `lottie_light`: the full player needs `eval`.
 

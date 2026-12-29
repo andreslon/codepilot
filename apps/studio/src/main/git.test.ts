@@ -21,6 +21,21 @@ beforeAll(async () => {
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('git', () => {
+  it('gives an AI the staged changes, or all of them with the new files, and the last commits', async () => {
+    writeFileSync(join(dir, 'a.txt'), 'changed\n');
+    writeFileSync(join(dir, 'fresh.txt'), 'new\n');
+    const all = await git.pending(dir);
+    expect(all.diff).toContain('+changed');
+    expect(all.diff).toContain('New files:\nfresh.txt');
+    expect(all.recent).toBe('first');
+    await g('add', 'fresh.txt');
+    const staged = await git.pending(dir);
+    expect(staged.diff).toContain('fresh.txt');
+    expect(staged.diff).not.toContain('+changed');
+    await g('reset', '-q', 'fresh.txt');
+    rmSync(join(dir, 'fresh.txt'));
+    await g('checkout', '--', 'a.txt');
+  });
   it('tells what it ignores and never fails without git', async () => {
     writeFileSync(join(dir, '.git', 'info', 'exclude'), 'out/\n*.log\n');
     const all = ['a.txt', 'b.log', 'out/x.js'].map((f) => join(dir, f));

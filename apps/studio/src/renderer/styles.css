@@ -220,30 +220,6 @@ hr {
 .title .logo {
   margin-right: 12px;
 }
-.scope {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  max-width: 260px;
-  height: 30px;
-  padding: 0 8px 0 10px;
-  border: 1px solid var(--ln2);
-  border-radius: 7px;
-  background: var(--sf2);
-}
-.scope:hover {
-  border-color: var(--mut);
-}
-.scope b {
-  font-weight: 600;
-}
-.scope.one > .codicon:first-child {
-  color: var(--accent);
-}
-.scope .codicon {
-  flex: none;
-}
 .about {
   display: inline-flex;
   align-items: center;
@@ -2861,4 +2837,231 @@ form > .ui-tfc + .ui-tac {
 /* In a list of icons, it takes the place of one. */
 .palette .dot {
   margin: 0 4px;
+}
+
+/* Spaces on the left edge: a tile for each one, in the order the person gave them. */
+.body {
+  grid-template-columns: 76px 76px minmax(0, 1fr);
+}
+/* Pages about everything have no second bar. */
+.body.solo {
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+.spacebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 2px 0 6px;
+  border-right: 1px solid var(--ln);
+}
+.spacebar-line,
+.spaces {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.space {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 68px;
+  padding: 5px 2px;
+  border-radius: 8px;
+  color: var(--mut);
+  flex: none;
+}
+.space:hover {
+  color: var(--ink);
+}
+.space .avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: hsl(var(--h, 230) 30% 22%);
+  color: hsl(var(--h, 230) 70% 82%);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: border-radius 120ms ease;
+}
+.space.add .avatar {
+  background: none;
+  border: 1px dashed var(--ln2);
+  color: var(--mut);
+}
+.space:hover .avatar,
+.space.on .avatar {
+  border-radius: 12px;
+}
+.space.on .avatar {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+.space.on {
+  color: var(--ink);
+}
+/* The bar on the edge, as in chat apps, says which one is chosen. */
+.space.on::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 12px;
+  width: 4px;
+  height: 22px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ink);
+}
+.space small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+.space .avatar > i {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--ok);
+}
+.space .avatar > i.waiting {
+  background: var(--warn);
+}
+/* In use is green, working or not; only waiting for the person stands out. */
+.space .avatar > i.working {
+  background: var(--ok);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .space .avatar > i.working {
+    animation: space-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes space-pulse {
+  50% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent);
+  }
+}
+.rail-head {
+  max-width: 68px;
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* pages of a space */
+.page .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 10px;
+}
+.page .filters > :last-child {
+  flex: 1;
+  min-width: 200px;
+}
+.chips .chip {
+  padding: 3px 10px;
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  color: var(--mut);
+  font-size: 12px;
+}
+.chips .chip:hover {
+  color: var(--ink);
+}
+.chips .chip.on {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.page > .chips {
+  margin-bottom: 10px;
+}
+.page > .list {
+  display: grid;
+  gap: 2px;
+}
+.termcard {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.termcard > .tabs .tabname {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px;
+}
+.termcard > .term {
+  flex: 1;
+  min-height: 0;
+}
+.gitpage {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.gitpage > .aux {
+  flex: 0 0 380px;
+}
+.gitpage > .history {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gitpage > .history > .head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.gitpage > .aux > .head h2,
+.gitpage > .history > .head h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.gitpage > .aux > .head {
+  padding: 10px 12px;
+}
+
+/* the message of a commit, with the button that asks the AI for it */
+.msgbox {
+  position: relative;
+}
+.msgbox textarea {
+  padding-right: 34px;
+}
+.msgbox .write {
+  position: absolute;
+  top: 4px;
+  right: 4px;
 }

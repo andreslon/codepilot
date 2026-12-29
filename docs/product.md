@@ -11,7 +11,8 @@ Developers and architects who work on many projects at once, sometimes hundreds.
 ## Principles
 
 - **Familiar structure, own identity.** Side bar, tabs, terminal and shortcuts work as in VS Code. The look is Midnight: dark, calm, plain line icons, with a drawing for each kind of file and folder. No emojis.
-- **Made for hundreds of spaces.** Search first, recent on top, no decoration per space, limited background work.
+- **Made for hundreds of spaces.** Each space is a small tile on the left edge, as workspaces in a chat app, with a dot that says whether it is in use or waits for you. Search first, limited background work.
+- **What is global and what is of a space, apart.** The first bar has the pages about every space. The second one appears inside a space, with its code, sessions, git, terminals, pull requests, skills and usage.
 - **Agents at the center.** The Agents page shows every session running now, and the ones that wait for you come first. Awake keeps the screen on while they work.
 - **Any AI.** The person chooses. Each AI uses its own tool and account.
 - **The person decides.** Nothing is added, pushed, approved or merged without a click.

@@ -48,7 +48,11 @@
     "sidebar": "Barra lateral",
     "changes": "Cambios",
     "terminal": "Terminal",
-    "resize": "Cambiar tamaño. Doble clic para el tamaño normal"
+    "resize": "Cambiar tamaño. Doble clic para el tamaño normal",
+    "code": "Código de este espacio",
+    "sessions": "Sesiones",
+    "git": "Git",
+    "terms": "Terminales"
   },
   "strip": {
     "waiting": "necesita permiso",
@@ -248,7 +252,8 @@
     "stashes": "Cambios guardados para después",
     "unstash": "Recuperar",
     "unstashed": "Tus cambios están de vuelta",
-    "noStash": "No hay nada guardado ni cambios por guardar."
+    "noStash": "No hay nada guardado ni cambios por guardar.",
+    "write": "Escribir el mensaje con {{ai}}"
   },
   "term": {
     "dropHere": "Suelta para escribir su ruta",
@@ -541,7 +546,11 @@
     "kit": "Skills",
     "usage": "Uso",
     "settings": "Ajustes",
-    "projects": "Espacios"
+    "projects": "Espacios",
+    "code": "Código",
+    "sessions": "Sesiones",
+    "git": "Git",
+    "terms": "Terms"
   },
   "projects": {
     "find": "Buscar un espacio",
@@ -570,7 +579,36 @@
   },
   "system": {
     "waiting": "Necesita tu permiso",
-    "ready": "Terminó su turno"
+    "ready": "Terminó su turno",
+    "menu": {
+      "file": "Archivo",
+      "newSpace": "Nuevo espacio…",
+      "newSession": "Sesión nueva",
+      "newTerminal": "Terminal nueva",
+      "closeTab": "Cerrar pestaña",
+      "view": "Ver",
+      "commands": "Comandos…",
+      "files": "Ir a un archivo…",
+      "search": "Buscar en el espacio",
+      "spaces": "Cambiar de espacio…",
+      "side": "Barra lateral",
+      "panel": "Panel de terminal",
+      "changes": "Cambios",
+      "right": "Dividir a la derecha",
+      "down": "Dividir abajo",
+      "go": "Ir",
+      "home": "Inicio",
+      "agents": "Agentes",
+      "usage": "Uso",
+      "settings": "Ajustes",
+      "next": "Pestaña siguiente",
+      "previous": "Pestaña anterior",
+      "help": "Ayuda",
+      "tour": "Recorrido guiado",
+      "keys": "Atajos de teclado",
+      "log": "Mostrar el registro de problemas",
+      "site": "CodePilot en GitHub"
+    }
   },
   "themes": {
     "title": "Tema de color",
@@ -634,7 +672,7 @@
     "find": "Encuentra todo",
     "findText": "Archivos, sesiones, espacios y comandos. Cuando una IA te necesita, te avisa aquí.",
     "projects": "Todos tus espacios",
-    "projectsText": "Agrega carpetas, clona repositorios o une varias carpetas en un espacio. Si tienes cientos, solo busca.",
+    "projectsText": "Cada espacio es un cuadro en el borde izquierdo: pulsa uno para trabajar en él, + agrega otro. Agrega carpetas, clona repositorios o junta varias carpetas en un espacio.",
     "sessions": "Sesiones de IA",
     "sessionsText": "Empieza una sesión o continúa una anterior, con la IA que prefieras. Úsala como chat o como terminal.",
     "center": "Tu área de trabajo",
@@ -713,5 +751,14 @@
     "readyStatus": "La versión {{version}} está lista para instalar.",
     "availableStatus": "Salió la versión {{version}}.",
     "errorStatus": "No se pudo buscar nuevas versiones. El registro tiene los detalles."
+  },
+  "sessions": {
+    "all": "Todas",
+    "open": "Abiertas",
+    "waiting": "Esperando",
+    "find": "Buscar una sesión",
+    "branch": "Rama",
+    "anyBranch": "Cualquier rama",
+    "none": "Ninguna sesión coincide."
   }
 }

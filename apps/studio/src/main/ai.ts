@@ -15,6 +15,11 @@ interface Tool {
   resume: ((id: string, extra: string[], prompt: string | null) => string[]) | null;
   /** Stops it from naming itself in what it publishes. `file` holds `NO_SIGNATURE`. */
   unsigned?: (file: string, script: boolean) => string[];
+  /**
+   * One answer without a terminal. With `stdin`, the prompt goes on the standard input and the
+   * arguments are fixed, so they are safe for cmd.exe.
+   */
+  print: (prompt: string, script: boolean) => { args: string[]; stdin: boolean };
 }
 const each = (flag: string, dirs: string[]) => dirs.flatMap((d) => [flag, d]);
 
@@ -40,6 +45,10 @@ export const TOOLS: Record<AiId, Tool> = {
       ...each('--add-dir', extra),
       ...(prompt ? ['--', prompt] : []),
     ],
+    print: (_, script) => ({
+      args: ['-p', ...(script ? [] : ['--append-system-prompt', NEVER_SIGN])],
+      stdin: true,
+    }),
     unsigned: (file, script) => [
       '--settings',
       file,
@@ -52,6 +61,7 @@ export const TOOLS: Record<AiId, Tool> = {
     bin: 'codex',
     installUrl: 'https://developers.openai.com/codex/cli',
     start: ({ extra, prompt }) => [...each('--add-dir', extra), ...(prompt ? ['--', prompt] : [])],
+    print: () => ({ args: ['exec', '--skip-git-repo-check', '-'], stdin: true }),
     resume: (id, extra, prompt) => [
       'resume',
       ...each('--add-dir', extra),
@@ -68,6 +78,7 @@ export const TOOLS: Record<AiId, Tool> = {
       ...each('--include-directories', extra),
       ...(prompt ? ['--prompt-interactive', prompt] : []),
     ],
+    print: () => ({ args: ['--prompt', 'Answer what the standard input asks.'], stdin: true }),
     resume: null,
   },
   copilot: {
@@ -75,6 +86,7 @@ export const TOOLS: Record<AiId, Tool> = {
     bin: 'copilot',
     installUrl: 'https://docs.github.com/copilot/how-tos/copilot-cli',
     start: ({ extra, prompt }) => [...each('--add-dir', extra), ...(prompt ? ['--interactive', prompt] : [])],
+    print: (prompt) => ({ args: ['--prompt', prompt], stdin: false }),
     resume: null,
   },
   opencode: {
@@ -82,6 +94,7 @@ export const TOOLS: Record<AiId, Tool> = {
     bin: 'opencode',
     installUrl: 'https://opencode.ai/docs/',
     start: ({ prompt }) => (prompt ? ['--prompt', prompt] : []),
+    print: (prompt) => ({ args: ['run', prompt], stdin: false }),
     resume: null,
   },
 };
@@ -162,4 +175,21 @@ export async function detect(): Promise<Omit<AiInfo, 'sessions'>[]> {
   );
   cached = { at: Date.now(), list };
   return list;
+}
+
+const ANSWER_MS = 180_000;
+/** Asks an AI tool for one answer in `cwd`, where it reads the instructions and skills of the project. */
+export async function answer(ai: AiId, cwd: string, prompt: string): Promise<string> {
+  const exe = which(TOOLS[ai].bin);
+  if (!exe) throw new StudioError('notInstalled', TOOLS[ai].name);
+  const script = /\.(cmd|bat)$/i.test(extname(exe));
+  const { args, stdin } = TOOLS[ai].print(prompt, script);
+  // cmd.exe reads the arguments again, so only fixed ones go through it.
+  if (script && !stdin) throw new StudioError('notInstalled', TOOLS[ai].name);
+  const [file, all] = script
+    ? [process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', exe, ...args]]
+    : [exe, args];
+  const r = await run(file, all, { cwd, timeout: ANSWER_MS, ...(stdin ? { input: prompt } : {}) });
+  if (r.code !== 0 || !r.out.trim()) throw new StudioError('failed', (r.err || r.out).trim().slice(-500));
+  return r.out.trim();
 }

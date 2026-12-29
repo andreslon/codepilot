@@ -20,7 +20,7 @@ export async function boot(): Promise<void> {
   await i18n.changeLanguage(info.language);
   document.documentElement.lang = info.language;
   let saved: Partial<
-    Pick<State, 'tabs' | 'active' | 'grids' | 'projectId' | 'everything' | 'seen' | 'sizes' | 'side' | 'aux'>
+    Pick<State, 'tabs' | 'active' | 'grids' | 'projectId' | 'seen' | 'sizes' | 'side' | 'aux'>
   > = {};
   try {
     saved = JSON.parse(localStorage.getItem(SAVED) ?? '{}') as typeof saved;
@@ -42,7 +42,8 @@ export async function boot(): Promise<void> {
     side: saved.side ?? true,
     aux: saved.aux ?? innerWidth > 1000,
     projectId: known(saved.projectId) ? (saved.projectId ?? null) : (projects[0]?.id ?? null),
-    everything: saved.everything ?? !known(saved.projectId),
+    // It opens at home, about every space. The last space stays chosen for its own pages.
+    everything: true,
     ready: true,
   });
   void call('ai.detect').then((ais) => set({ ais }));
@@ -91,11 +92,8 @@ export async function boot(): Promise<void> {
   const save = () => {
     clearTimeout(wait);
     wait = undefined;
-    const { tabs, active, grids, projectId, everything, seen, sizes, side, aux } = get();
-    localStorage.setItem(
-      SAVED,
-      JSON.stringify({ tabs, active, grids, projectId, everything, seen, sizes, side, aux }),
-    );
+    const { tabs, active, grids, projectId, seen, sizes, side, aux } = get();
+    localStorage.setItem(SAVED, JSON.stringify({ tabs, active, grids, projectId, seen, sizes, side, aux }));
   };
   subscribe(() => (wait ??= setTimeout(save, 400)));
   window.addEventListener('pagehide', save);

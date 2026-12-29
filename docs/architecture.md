@@ -57,7 +57,8 @@ Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files
 ## Interface
 
 - `state/` is one small store read with `useApp(selector)`: `store.ts` holds it, `navigation.ts`, `tabs.ts`, `sessions.ts` and `messages.ts` change it, and `start.ts` loads it and keeps the layout for the next start.
-- `pages/` are the views of the left bar. `parts/` are the pieces of the workbench.
+- `pages/` are the views of the left bars: the ones about every space, and `Space*.tsx` with the pages of one space. `parts/SpaceBar.tsx` is the bar of spaces. `parts/` are the pieces of the workbench.
+- `main/menu.ts` builds the menu bar of macOS. It only shows the shortcuts: each item sends `menu.run`, and `runMenu` in `shortcuts.ts` does what the keys do.
 - `parts/grid.ts` has the rules to divide the center, without React, so they are easy to test. `Groups.tsx` draws them.
 - `paths.ts` compares and shows paths. `shortcuts.ts` has every shortcut in one table.
 - `themes.ts` has the themes and turns one of VS Code into ours. `look.ts` puts it on the variables, the editor and the terminals. A test checks that every theme can be read.

@@ -19,6 +19,7 @@ import {
   saveSettings,
   choose,
   useScope,
+  goEverywhere,
 } from '../state';
 import { SessionRow } from '../parts/Side';
 import { baseName, isIn } from '../paths';
@@ -330,11 +331,11 @@ function Pulse() {
     <section>
       <div className="h2row">
         <H2 icon="pulse">{t('home.lanes')}</H2>
-        <button type="button" className="link" onClick={() => goto('usage')}>
+        <button type="button" className="link" onClick={() => goEverywhere('usage')}>
           {t('nav.usage')}
         </button>
       </div>
-      <div className="pulse" onClick={() => goto('usage')}>
+      <div className="pulse" onClick={() => goEverywhere('usage')}>
         <dl>
           {facts.map(([icon, value, label]) => (
             <div key={label}>

@@ -8,6 +8,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -200,16 +201,25 @@ write(
   }),
 );
 
-const bin = process.platform === 'win32' ? 'electron.cmd' : 'electron';
-const app = spawn(
-  join(root, '..', '..', 'node_modules', '.bin', bin),
-  ['.', `--user-data-dir=${data}`, `--remote-debugging-port=${PORT}`],
-  {
-    cwd: root,
-    env: { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: join(home, '.claude') },
-    stdio: 'ignore',
+// Opening a session continues it, so a quiet stand-in takes the place of the real Claude Code.
+const fake = join(demo, 'bin');
+mkdirSync(fake, { recursive: true });
+writeFileSync(join(fake, 'claude'), '#!/bin/sh\nexec sleep 3600\n', { mode: 0o755 });
+
+// The binary itself: the launcher in node_modules/.bin needs node, which the short PATH leaves out.
+const electron = createRequire(import.meta.url)('electron');
+const app = spawn(electron, ['.', `--user-data-dir=${data}`, `--remote-debugging-port=${PORT}`], {
+  cwd: root,
+  env: {
+    ...process.env,
+    HOME: home,
+    USERPROFILE: home,
+    CLAUDE_CONFIG_DIR: join(home, '.claude'),
+    SHELL: '/bin/sh',
+    PATH: [fake, '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin'].join(':'),
   },
-);
+  stdio: 'ignore',
+});
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let page;
@@ -271,7 +281,7 @@ try {
   await click('[data-tour=home]');
   await shot('home');
 
-  await clickText('Shop');
+  await click('.spacebar .space[title^="Shop"]');
   await sleep(1500);
   // From the tree, so it opens as a file and not as a difference.
   for (const name of ['src', 'orders', 'cancelMany.ts']) {
@@ -289,9 +299,19 @@ try {
   })()`);
   await sleep(400);
   await clickText('Split to the right', 'button, [role=menuitem]');
+  await sleep(600);
+  await clickText('Conversation');
+  await sleep(800);
   await shot('workbench');
 
-  await click('[data-tour=usage]');
+  // A shell in a space lights its tile. The page below does not show the prompt.
+  await clickText('Terminal', 'header button');
+  await sleep(1500);
+  await click('[data-tour=sessions]');
+  await sleep(1200);
+  await shot('sessions');
+
+  await click('.spacebar [data-tour=usage]');
   await sleep(800);
   await clickText('30 days');
   await shot('usage');

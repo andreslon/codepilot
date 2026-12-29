@@ -21,6 +21,7 @@ import {
   startSession,
   useApp,
   saveSettings,
+  goEverywhere,
 } from '../state';
 import { baseName, locate } from '../paths';
 import { keys as press } from '../shortcuts';
@@ -153,16 +154,16 @@ export function Palette({ mode }: { mode: NonNullable<State['palette']> }) {
       ],
       ['switch', t('projects.switch'), 'folder-library', () => set({ palette: 'projects' }), press('O')],
       ['add', t('nav.addProject'), 'folder', () => set({ editing: 'new', newFolders: [] }), ''],
-      ['home', t('nav.home'), 'home', () => goto('home'), ''],
-      ['parallel', t('nav.parallel'), 'robot', () => goto('parallel'), ''],
+      ['home', t('nav.home'), 'home', () => goEverywhere('home'), ''],
+      ['parallel', t('nav.parallel'), 'robot', () => goEverywhere('parallel'), ''],
       ['pulls', t('nav.pulls'), 'git-pull-request', () => goto('pulls'), ''],
       ['kit', t('nav.kit'), 'book', () => goto('kit'), ''],
-      ['usage', t('nav.usage'), 'graph', () => goto('usage'), ''],
+      ['usage', t('nav.usage'), 'graph', () => goEverywhere('usage'), ''],
       ['theme', t('themes.title'), 'symbol-color', () => set({ palette: 'themes' }), ''],
       ['wrap', t('settings.wrap'), 'word-wrap', () => void saveSettings({ wrap: !get().settings.wrap }), ''],
       ['tour', t('tour.title'), 'compass', () => set({ help: 'tour' }), ''],
       ['keys', t('keys.title'), 'keyboard', () => set({ help: 'keys' }), 'F1'],
-      ['settings', t('nav.settings'), 'settings-gear', () => goto('settings'), press(',')],
+      ['settings', t('nav.settings'), 'settings-gear', () => goEverywhere('settings'), press(',')],
     ]
       .filter(([key]) => working || !['search', 'side', 'changes'].includes(key as string))
       .map(([key, label, icon, run, keys]) => ({

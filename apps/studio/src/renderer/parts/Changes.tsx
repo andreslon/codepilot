@@ -93,6 +93,8 @@ function Repo({ path, alone, projectId }: { path: string; alone: boolean; projec
   const [message, setText] = useState(messages.get(path) ?? '');
   const [busy, setBusy] = useState(false);
   const [committing, setCommitting] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const ai = useApp((s) => preferredAi(s.projects.find((p) => p.id === projectId) ?? null));
   const [pull, setPull] = useState<Prepared | null>(null);
   const setMessage = (v: string) => {
     messages.set(path, v);
@@ -133,6 +135,12 @@ function Repo({ path, alone, projectId }: { path: string; alone: boolean; projec
     setCommitting(false);
     // What the person writes meanwhile stays.
     if (ok && messages.get(path) === message) setMessage('');
+  };
+  const write = async () => {
+    if (!ai) return notify(t('session.noAi'), true);
+    setWriting(true);
+    await attempt(async () => setMessage(await call('git.message', { path, ai })));
+    setWriting(false);
   };
   const sync = async (action: 'fetch' | 'pull' | 'push') => {
     if (
@@ -277,17 +285,28 @@ function Repo({ path, alone, projectId }: { path: string; alone: boolean; projec
         </p>
       ) : (
         <>
-          <TextArea
-            minRows={2}
-            maxRows={8}
-            aria-label={t('git.message', { branch })}
-            placeholder={t('git.message', { branch })}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyDown={(e) =>
-              e.key === 'Enter' && (e.ctrlKey || e.metaKey) && message.trim() && !busy && void commit()
-            }
-          />
+          <div className="msgbox">
+            <TextArea
+              minRows={2}
+              maxRows={8}
+              aria-label={t('git.message', { branch })}
+              placeholder={t('git.message', { branch })}
+              value={message}
+              disabled={writing}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={(e) =>
+                e.key === 'Enter' && (e.ctrlKey || e.metaKey) && message.trim() && !busy && void commit()
+              }
+            />
+            <IconButton
+              icon="sparkle"
+              className="write"
+              label={ai ? t('git.write', { ai: aiName(ai) }) : t('session.noAi')}
+              busy={writing}
+              disabled={busy || writing}
+              onClick={() => write()}
+            />
+          </div>
           <Button
             primary
             icon="check"
@@ -377,7 +396,7 @@ export function layout(commits: Commit[]): Node[] {
 const X = (i: number) => 8 + Math.min(i, 7) * 11;
 const LANE = ['accent', 'cyan', 'warn', 'ok', 'magenta', 'blue'].map((c) => `var(--${c})`);
 const H = 44;
-function History({ path }: { path: string }) {
+export function History({ path }: { path: string }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const [limit, setLimit] = useState(100);
@@ -461,7 +480,8 @@ function History({ path }: { path: string }) {
   );
 }
 
-export function Changes({ project }: { project: Project }) {
+/** `alone` leaves the history out, for a page that shows it next to the changes. */
+export function Changes({ project, alone = false }: { project: Project; alone?: boolean }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'changes' | 'history'>('changes');
   const repos = useRepos(project);
@@ -478,15 +498,21 @@ export function Changes({ project }: { project: Project }) {
   return (
     <>
       <div className="head">
-        <Segmented
-          label={t('nav.changes')}
-          value={tab}
-          onChange={setTab}
-          options={[
-            ['changes', t('git.changes'), 'source-control'],
-            ['history', t('git.history'), 'history'],
-          ]}
-        />
+        {alone ? (
+          <h2 className="ell">
+            <Icon n="source-control" /> {t('git.changes')}
+          </h2>
+        ) : (
+          <Segmented
+            label={t('nav.changes')}
+            value={tab}
+            onChange={setTab}
+            options={[
+              ['changes', t('git.changes'), 'source-control'],
+              ['history', t('git.history'), 'history'],
+            ]}
+          />
+        )}
       </div>
       <div className="scr">
         {!repos && <Skeleton n={6} />}

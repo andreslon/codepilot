@@ -37,19 +37,23 @@ bun run dev
 
 ## What you can do
 
-|                   |                                                                                                                                               |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Spaces**        | One or several folders each, with or without git. Made for hundreds: search, recent first, `Ctrl+O` to switch. Opens `.code-workspace` files. |
-| **AI sessions**   | As conversation or terminal. Finds the sessions you already have and continues them (Claude and Codex). Paste or drop pictures and files.     |
-| **Agents**        | Every session running now, in every space, with the ones that wait for you first.                                                             |
-| **Code**          | Editor, search, terminals, changes, history and branches. Drag a tab, a file or a session to an edge to see several at once.                  |
-| **Pull requests** | Read, review with AI in a separate copy, comment on any line, approve and merge. Only you approve and merge.                                  |
-| **Skills**        | The subagents, skills, rules and instructions of each space and the shared ones. Create new ones for Claude and Codex.                        |
-| **Usage**         | Tokens, sessions and models by day and space, with recommendations.                                                                           |
-| **Awake**         | One click keeps the screen on while agents work, so the computer does not lock.                                                               |
-| **Updates**       | New versions come from GitHub releases. Install now, when you close the app, or later.                                                        |
+|                   |                                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Spaces**        | One or several folders each, with or without git. They sit on the left edge, with a green dot when one is in use and orange when it waits for you. `Ctrl+O` searches hundreds. Opens `.code-workspace` files. |
+| **AI sessions**   | As conversation or terminal. Finds the sessions you already have and continues them (Claude and Codex). Paste or drop pictures and files.                                                                     |
+| **Agents**        | Every session running now, in every space, with the ones that wait for you first.                                                                                                                             |
+| **Code**          | Editor, search, terminals, changes, history and branches. The AI of the space writes the commit message, in the style of the repository. Drag a tab, a file or a session to an edge to see several at once.   |
+| **In each space** | Its own pages next to the spaces: Code, Sessions (filter by state, branch or words), Git, Terminals side by side, pull requests, skills and usage.                                                            |
+| **Pull requests** | Read, review with AI in a separate copy, comment on any line, approve and merge. Only you approve and merge.                                                                                                  |
+| **Skills**        | The subagents, skills, rules and instructions of each space and the shared ones. Create new ones for Claude and Codex.                                                                                        |
+| **Usage**         | Tokens, sessions and models by day and space, with recommendations.                                                                                                                                           |
+| **Awake**         | One click keeps the screen on while agents work, so the computer does not lock.                                                                                                                               |
+| **Updates**       | New versions come from GitHub releases. Install now, when you close the app, or later.                                                                                                                        |
+| **Menu bar**      | On macOS, File, View, Go and Help hold the actions of the window with their shortcuts.                                                                                                                        |
 
 ![Home: activity of each space, sessions to continue and recommendations](docs/images/home.png)
+
+![The sessions of one space, filtered by state and branch](docs/images/sessions.png)
 
 ![Usage: tokens by day, space and tool](docs/images/usage.png)
 
