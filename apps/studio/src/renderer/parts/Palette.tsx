@@ -1,7 +1,8 @@
 /** Quick open: files, sessions, projects and commands. */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { call, useLoad } from '../api';
+import i18n from '../i18n';
 import { chooseTheme, previewTheme } from '../look';
 import { OWN, ownTheme } from '../themes';
 import {
@@ -63,6 +64,13 @@ export function relative(path: string, folders: string[]): string {
 }
 
 /** Loose on the name, literal on the path: long paths contain almost any sequence of letters. */
+/** What a space is doing: waiting or working first, then terminals open, then where it is. */
+function rowLook(r: ProjectRow): { hint: string; icon: ReactNode } {
+  if (r.state) return { hint: i18n.t(`state.${r.state}`), icon: <StateIcon state={r.state} /> };
+  if (r.running)
+    return { hint: i18n.t('projects.running', { count: r.running }), icon: <span className="dot" /> };
+  return { hint: r.project.folders[0] ?? '', icon: <Icon n="root-folder" c="mut" /> };
+}
 export function findProjects(rows: ProjectRow[], query: string): ProjectRow[] {
   const q = query.trim().toLowerCase();
   if (!q) return rows;
@@ -168,14 +176,13 @@ export function Palette({ mode }: { mode: NonNullable<State['palette']> }) {
     if (query.startsWith('>')) return best(commands, (c) => c.label, query.slice(1).trim(), 30);
     const q = query.trim();
     if (mode === 'projects') {
-      const rows = byActivity(projects, sessions);
+      const rows = byActivity(projects, sessions, get().terms);
       const all: Item[] = findProjects(rows, q)
         .slice(0, 50)
         .map((r) => ({
           key: r.project.id,
           label: r.project.name,
-          hint: r.state ? t(`state.${r.state}`) : r.project.folders[0],
-          icon: r.state ? <StateIcon state={r.state} /> : <Icon n="root-folder" c="mut" />,
+          ...rowLook(r),
           chosen: r.project.id === scope?.id,
           run: () => choose(r.project.id),
         }));

@@ -67,6 +67,17 @@ it('puts projects that wait for the person first, then the most recent', async (
     [ses('b', 'idle', 5), ses('c', 'idle', 9), ses('d', 'waiting', 1)],
   );
   expect(rows.map((r) => r.project.id)).toEqual(['d', 'c', 'b', 'a']);
+  const term = (projectId: string, alive: boolean) => ({ projectId, alive }) as never;
+  const busy = byActivity(
+    [make('a'), make('b'), make('c')],
+    [ses('c', 'idle', 9)],
+    [term('a', true), term('a', true), term('b', false)],
+  );
+  expect(busy.map((r) => [r.project.id, r.running])).toEqual([
+    ['a', 2],
+    ['c', 0],
+    ['b', 0],
+  ]);
 });
 it('draws every file and folder with an icon that exists', async () => {
   const { iconBody, iconName, mapped } = await import('./parts/fileIcons');

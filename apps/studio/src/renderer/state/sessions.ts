@@ -1,12 +1,12 @@
 /** Starts and opens sessions and terminals, and says what waits for the person. */
-import type { AiId, Project, Session } from '../../shared/contract';
+import type { AiId, Project, Session, TermInfo } from '../../shared/contract';
 import { call } from '../api';
 import i18n from '../i18n';
 import { baseName } from '../paths';
 import { ask, attempt, notify } from './messages';
 import { goto } from './navigation';
 import { get, set, type State } from './store';
-import { openTab } from './tabs';
+import { dropProject, openTab, unsavedIn } from './tabs';
 
 export const preferredAi = (p: Project | null): AiId | null => {
   const ok = (id: AiId | null | undefined) =>
@@ -84,17 +84,56 @@ export async function newTerminal(cwd?: string): Promise<void> {
   });
 }
 
+/** Removes a space from the app, never its folders, after closing its terminals. Returns whether it did. */
+export async function removeProject(p: Project): Promise<boolean> {
+  if (p.folders.some(unsavedIn)) {
+    notify(i18n.t('side.saveFirst'), true);
+    return false;
+  }
+  const running = get().terms.filter((x) => x.projectId === p.id);
+  if (
+    (await ask({
+      title: `${i18n.t('project.remove')}: ${p.name}`,
+      text: [i18n.t('project.removeText'), running.some((x) => x.alive) && i18n.t('project.removeRunning')]
+        .filter(Boolean)
+        .join('\n'),
+      yes: i18n.t('project.remove'),
+      danger: true,
+    })) === null
+  )
+    return false;
+  return attempt(async () => {
+    for (const x of running) await call('term.kill', { id: x.id });
+    await call('projects.remove', { id: p.id });
+    dropProject(p.id);
+    const projects = await call('projects.list');
+    const wasOn = get().projectId === p.id;
+    set({
+      projects,
+      sessions: await call('sessions.list'),
+      ...(wasOn ? { projectId: projects[0]?.id ?? null, everything: true } : {}),
+      editing: null,
+    });
+  });
+}
+
 export interface ProjectRow {
   project: Project;
   state: 'waiting' | 'working' | null;
   sessions: number;
   lastAt: number;
+  /** Terminals open in it, also the ones that run an AI. */
+  running: number;
 }
-/** What waits for the person first, then what they used last, then by name. */
-export function byActivity(projects: Project[], sessions: Session[]): ProjectRow[] {
+/** What waits for the person first, then what works, then what has terminals open, then the most recent. */
+export function byActivity(projects: Project[], sessions: Session[], terms: TermInfo[] = []): ProjectRow[] {
   const rows = new Map<string, ProjectRow>(
-    projects.map((p) => [p.id, { project: p, state: null, sessions: 0, lastAt: 0 }]),
+    projects.map((p) => [p.id, { project: p, state: null, sessions: 0, lastAt: 0, running: 0 }]),
   );
+  for (const x of terms) {
+    const r = x.alive && x.projectId ? rows.get(x.projectId) : undefined;
+    if (r) r.running++;
+  }
   for (const s of sessions) {
     const r = s.projectId ? rows.get(s.projectId) : undefined;
     if (!r) continue;
@@ -104,7 +143,10 @@ export function byActivity(projects: Project[], sessions: Session[]): ProjectRow
     else if (s.state === 'working') r.state ??= 'working';
   }
   const order = ['waiting', 'working'];
-  const rank = (r: ProjectRow) => (r.state && order.includes(r.state) ? order.indexOf(r.state) : 2);
+  const rank = (r: ProjectRow) => {
+    if (r.state && order.includes(r.state)) return order.indexOf(r.state);
+    return r.running ? 2 : 3;
+  };
   return [...rows.values()].sort(
     (a, b) => rank(a) - rank(b) || b.lastAt - a.lastAt || a.project.name.localeCompare(b.project.name),
   );

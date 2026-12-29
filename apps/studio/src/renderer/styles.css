@@ -2849,3 +2849,16 @@ form > .ui-tfc + .ui-tac {
     animation: none;
   }
 }
+
+/* A space with terminals open. */
+.live {
+  color: var(--ok);
+}
+.live .dot,
+.palette .dot {
+  --pc: var(--ok);
+}
+/* In a list of icons, it takes the place of one. */
+.palette .dot {
+  margin: 0 4px;
+}

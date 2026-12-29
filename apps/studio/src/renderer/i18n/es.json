@@ -546,7 +546,9 @@
   "projects": {
     "find": "Buscar un espacio",
     "switch": "Cambiar de espacio",
-    "all": "Ver todos ({{count}})"
+    "all": "Ver todos ({{count}})",
+    "running_one": "{{count}} terminal activa",
+    "running_other": "{{count}} terminales activas"
   },
   "tabs": {
     "others": "Cerrar las demás",

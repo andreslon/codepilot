@@ -6,7 +6,7 @@ import { Badge } from '../affect/badge';
 import { useTranslation } from 'react-i18next';
 import { INPUTS, type AiId, type Events, type FolderInfo } from '../../shared/contract';
 import { call, useLoad } from '../api';
-import { ask, attempt, dropProject, get, goto, notify, openProject, set, unsavedIn, useApp } from '../state';
+import { ask, attempt, get, goto, notify, openProject, removeProject, set, useApp } from '../state';
 import { baseName, samePath as same } from '../paths';
 import { Button, H2, Icon, IconButton, Skeleton, cx, AiMark } from '../parts/ui';
 
@@ -76,34 +76,7 @@ export function ProjectForm({ id }: { id: string }) {
       goto('projects');
     });
   const remove = async () => {
-    if (!old) return;
-    if (old.folders.some(unsavedIn)) return notify(t('side.saveFirst'), true);
-    const running = get().terms.filter((x) => x.projectId === old.id);
-    if (
-      (await ask({
-        title: `${t('project.remove')}: ${old.name}`,
-        text: [t('project.removeText'), running.some((x) => x.alive) && t('project.removeRunning')]
-          .filter(Boolean)
-          .join('\n'),
-        yes: t('project.remove'),
-        danger: true,
-      })) === null
-    )
-      return;
-    await attempt(async () => {
-      for (const x of running) await call('term.kill', { id: x.id });
-      await call('projects.remove', { id: old.id });
-      dropProject(old.id);
-      const projects = await call('projects.list');
-      set({
-        projects,
-        sessions: await call('sessions.list'),
-        projectId: projects[0]?.id ?? null,
-        everything: true,
-        editing: null,
-        page: 'home',
-      });
-    });
+    if (old && (await removeProject(old))) set({ page: 'home' });
   };
   const [opening, setOpening] = useState('');
   const [cloning, setCloning] = useState<{ name: string; step: Events['clone.progress'] } | null>(null);
