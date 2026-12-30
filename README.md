@@ -39,6 +39,7 @@ bun run dev
 
 |                   |                                                                                                                                                                                                               |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **First run**     | Choose a theme with a live preview, the AI and the language, add your first spaces, and, if you want, a GitHub token.                                                                                         |
 | **Spaces**        | One or several folders each, with or without git. They sit on the left edge, with a green dot when one is in use and orange when it waits for you. `Ctrl+O` searches hundreds. Opens `.code-workspace` files. |
 | **AI sessions**   | As conversation or terminal. Finds the sessions you already have and continues them (Claude and Codex). Paste or drop pictures and files.                                                                     |
 | **Agents**        | Every session running now, in every space, with the ones that wait for you first.                                                                                                                             |
@@ -49,7 +50,9 @@ bun run dev
 | **Usage**         | Tokens, sessions and models by day and space, with recommendations.                                                                                                                                           |
 | **Awake**         | One click keeps the screen on while agents work, so the computer does not lock.                                                                                                                               |
 | **Updates**       | New versions come from GitHub releases. Install now, when you close the app, or later.                                                                                                                        |
-| **Menu bar**      | On macOS, File, View, Go and Help hold the actions of the window with their shortcuts.                                                                                                                        |
+| **Menu bar**      | On macOS: File, Edit, View, Go, Window and Help. Go opens each page of the space; Help repeats the tour or the first setup.                                                                                   |
+
+![First run: choose the theme with a preview of the window](docs/images/welcome.png)
 
 ![Home: activity of each space, sessions to continue and recommendations](docs/images/home.png)
 

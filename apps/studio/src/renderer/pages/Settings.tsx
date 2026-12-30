@@ -137,7 +137,7 @@ function Swatch({ id }: { id: OwnTheme }) {
     </span>
   );
 }
-function Themes() {
+export function ThemePicker() {
   const { t } = useTranslation();
   const theme = useApp((s) => s.settings.theme);
   const { data, loading } = useLoad(() => call('themes.list'), []);
@@ -191,7 +191,7 @@ export function SettingsPage() {
       <section>
         <H2 icon="symbol-color">{t('themes.title')}</H2>
         <p className="mut">{t('themes.hint')}</p>
-        <Themes />
+        <ThemePicker />
       </section>
       <section>
         <H2 icon="comment-discussion">{t('settings.ai')}</H2>

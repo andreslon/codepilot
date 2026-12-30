@@ -537,7 +537,25 @@
   "welcome": {
     "title": "¿Con qué IA quieres trabajar?",
     "text": "Buscamos las que tienes en este equipo. Puedes usar otra en cada espacio o sesión.",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "steps": "Pasos",
+    "look": "Aspecto",
+    "ai": "IA",
+    "space": "Espacios",
+    "github": "GitHub",
+    "lookTitle": "Elige cómo se ve",
+    "lookText": "La ventana, el editor y las terminales cambian juntos. Puedes cambiarlo luego en Ajustes.",
+    "spaceTitle": "Tus espacios",
+    "spaceText": "Un espacio es un proyecto: una o varias carpetas, con o sin git. Están en el borde izquierdo, y cada uno tiene su código, sesiones, git y terminales.",
+    "found": "Carpetas donde ya trabajaste con una IA. Un clic convierte cada una en un espacio:",
+    "githubTitle": "GitHub, si quieres",
+    "githubText": "Un token deja que CodePilot trabaje con tus pull requests. Todo lo demás funciona sin él, y puedes agregarlo luego en Ajustes.",
+    "githubPulls": "Ve los pull requests de tus espacios, coméntalos, apruébalos y haz merge.",
+    "githubReview": "Pide a una IA que revise uno en una copia aparte y publica sus comentarios.",
+    "back": "Atrás",
+    "optional": "Opcional",
+    "start": "Empezar",
+    "openText": "Cada carpeta que elijas será un espacio. Varias carpetas en uno, o clonar, desde + después."
   },
   "short": {
     "awake": "Despierto",
@@ -607,7 +625,20 @@
       "tour": "Recorrido guiado",
       "keys": "Atajos de teclado",
       "log": "Mostrar el registro de problemas",
-      "site": "CodePilot en GitHub"
+      "site": "CodePilot en GitHub",
+      "edit": "Editar",
+      "window": "Ventana",
+      "theme": "Tema de color…",
+      "space": "En el espacio",
+      "code": "Código",
+      "sessions": "Sesiones",
+      "git": "Git",
+      "terms": "Terminales",
+      "pulls": "Pull requests",
+      "skills": "Skills",
+      "spaceUsage": "Uso del espacio",
+      "setup": "Configurar de nuevo…",
+      "issue": "Reportar un problema"
     }
   },
   "themes": {

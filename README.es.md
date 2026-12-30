@@ -39,6 +39,7 @@ bun run dev
 
 |                     |                                                                                                                                                                                                                              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Primer arranque** | Elige un tema con vista previa, la IA y el idioma, agrega tus primeros espacios y, si quieres, un token de GitHub.                                                                                                           |
 | **Espacios**        | Una o varias carpetas cada uno, con o sin git. Están en el borde izquierdo, con un punto verde cuando uno está en uso y naranja cuando te espera. `Ctrl+O` busca entre cientos. Abre archivos `.code-workspace`.             |
 | **Sesiones de IA**  | Como conversación o terminal. Encuentra las que ya tienes y las continúa (Claude y Codex). Pega o arrastra imágenes y archivos.                                                                                              |
 | **Agentes**         | Todas las sesiones en curso, en todos los espacios, primero las que te esperan.                                                                                                                                              |
@@ -49,7 +50,9 @@ bun run dev
 | **Uso**             | Tokens, sesiones y modelos por día y espacio, con recomendaciones.                                                                                                                                                           |
 | **Despierto**       | Un clic mantiene la pantalla encendida mientras los agentes trabajan, para que el equipo no se bloquee.                                                                                                                      |
 | **Actualizaciones** | Las versiones nuevas llegan de los releases de GitHub. Instala ahora, al cerrar la app o después.                                                                                                                            |
-| **Barra de menú**   | En macOS, Archivo, Ver, Ir y Ayuda tienen las acciones de la ventana con sus atajos.                                                                                                                                         |
+| **Barra de menú**   | En macOS: Archivo, Editar, Ver, Ir, Ventana y Ayuda. Ir abre cada página del espacio; Ayuda repite el recorrido o la primera configuración.                                                                                  |
+
+![Primer arranque: elige el tema con una vista previa de la ventana](docs/images/welcome.png)
 
 ![Inicio: actividad de cada espacio, sesiones para continuar y recomendaciones](docs/images/home.png)
 

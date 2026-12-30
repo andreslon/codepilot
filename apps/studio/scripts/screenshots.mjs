@@ -194,7 +194,7 @@ const data = join(demo, 'data');
 write(
   join(data, 'studio.json'),
   JSON.stringify({
-    settings: { welcomed: true, toured: true, ai: 'claude', language: 'en' },
+    settings: { welcomed: false, toured: true, ai: 'claude', language: 'en' },
     projects: SPACES.map(([dir, name]) => ({ id: dir, name, folders: [join(code, dir)], ai: null })),
     dismissed: [],
     github: null,
@@ -272,6 +272,16 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
+  // The first run, from its first step to the tour, which Escape closes.
+  for (let i = 0; i < 40 && !(await run(`Boolean(document.querySelector('.welcome .steps'))`)); i++)
+    await sleep(500);
+  await shot('welcome');
+  for (const step of ['Continue', 'Continue', 'Continue', 'Start']) {
+    await clickText(step);
+    await sleep(700);
+  }
+  await run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await clickText('Skip');
   // Sessions and usage are read in the background.
   for (let i = 0; i < 40; i++) {
     if (await run(`document.body.innerText.includes('Cancel orders in batch')`)) break;

@@ -2,7 +2,19 @@
 import { groupOf } from './parts/grid';
 import type { MenuAction } from '../shared/contract';
 import { call } from './api';
-import { attempt, closeTab, get, goEverywhere, newTerminal, set, splitTab, startSession } from './state';
+import {
+  attempt,
+  closeTab,
+  get,
+  goEverywhere,
+  newTerminal,
+  openProject,
+  saveSettings,
+  set,
+  splitTab,
+  startSession,
+  type Page,
+} from './state';
 
 interface Shortcut {
   /** Its text, under `keys`. */
@@ -107,6 +119,12 @@ export function runMenu(action: MenuAction): void {
   const inSpace = (run: (id: string) => void) => {
     if (id) run(id);
   };
+  /** A page of the last space chosen, or the list of spaces when there is none. */
+  const ofSpace = (to: Page) => {
+    if (!projectId) return set({ palette: 'projects' });
+    if (to === 'project') return openProject(projectId);
+    set({ projectId, everything: false, page: to, editing: null, pull: null });
+  };
   const actions: Record<MenuAction, () => void> = {
     newSpace: () => set({ editing: 'new', newFolders: [] }),
     newSession: () => void startSession(),
@@ -121,13 +139,22 @@ export function runMenu(action: MenuAction): void {
     changes: () => inSpace(() => set((s) => ({ aux: !s.aux }))),
     right: () => inSpace((x) => split(x, 'right')),
     down: () => inSpace((x) => split(x, 'bottom')),
+    theme: () => set({ palette: 'themes' }),
     home: () => goEverywhere('home'),
+    code: () => ofSpace('project'),
+    sessions: () => ofSpace('sessions'),
+    git: () => ofSpace('git'),
+    terms: () => ofSpace('terms'),
+    pulls: () => ofSpace('pulls'),
+    skills: () => ofSpace('kit'),
+    spaceUsage: () => ofSpace('usage'),
     agents: () => goEverywhere('parallel'),
     usage: () => goEverywhere('usage'),
     settings: () => goEverywhere('settings'),
     next: () => inSpace((x) => nextTab(x, 1)),
     previous: () => inSpace((x) => nextTab(x, -1)),
     tour: () => set({ help: 'tour' }),
+    setup: () => void saveSettings({ welcomed: false }),
     keys: () => set({ help: 'keys' }),
     log: () => void attempt(() => call('app.showLog')),
   };

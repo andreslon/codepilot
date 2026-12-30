@@ -46,6 +46,8 @@ export interface Context {
   changed: () => void;
   /** Tells the interface how far a clone is. */
   cloneProgress: (p: Events['clone.progress']) => void;
+  /** Writes the menu bar again, in the language now chosen. */
+  menu: () => void;
   /** Reports changes of this folder from now on. */
   watch: (folder: string) => void;
 }

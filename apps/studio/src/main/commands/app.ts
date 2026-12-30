@@ -29,6 +29,7 @@ export function appCommands(
     'settings.set': (patch) => {
       const settings = store.setSettings(patch);
       if (patch.look) system.look(patch.look);
+      if (patch.language) c.menu();
       return settings;
     },
     'themes.list': () => listThemes(),

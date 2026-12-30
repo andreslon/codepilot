@@ -1,9 +1,10 @@
-/** The menu bar of macOS: the actions of the window, with their shortcuts, as other Mac apps have them. */
+/** The menu bar of macOS: the actions of the window, with their shortcuts. */
 import { Menu, shell, type MenuItemConstructorOptions } from 'electron';
 import type { MenuAction } from '../shared/contract';
 import type en from '../renderer/i18n/en.json';
 
 type Text = (typeof en)['system']['menu'];
+const SITE = 'https://github.com/andreslon/codepilot';
 
 /**
  * The window already handles every shortcut, so the menu only shows them: registering them here too
@@ -15,6 +16,10 @@ export function setMenu(text: Text, run: (action: MenuAction) => void): void {
     label,
     click: () => run(action),
     ...(accelerator ? { accelerator, registerAccelerator: false } : {}),
+  });
+  const link = (label: string, url: string): MenuItemConstructorOptions => ({
+    label,
+    click: () => void shell.openExternal(url),
   });
   const sep: MenuItemConstructorOptions = { type: 'separator' };
   Menu.setApplicationMenu(
@@ -30,7 +35,7 @@ export function setMenu(text: Text, run: (action: MenuAction) => void): void {
           item('closeTab', text.closeTab, 'Cmd+W'),
         ],
       },
-      { role: 'editMenu' },
+      { role: 'editMenu', label: text.edit },
       {
         label: text.view,
         submenu: [
@@ -40,12 +45,13 @@ export function setMenu(text: Text, run: (action: MenuAction) => void): void {
           item('spaces', text.spaces, 'Cmd+O'),
           sep,
           item('side', text.side, 'Cmd+B'),
-          item('panel', text.panel, 'Cmd+J'),
+          item('panel', text.panel, 'Ctrl+`'),
           item('changes', text.changes, 'Shift+Cmd+G'),
           sep,
           item('right', text.right, 'Cmd+\\'),
           item('down', text.down, 'Shift+Cmd+\\'),
           sep,
+          item('theme', text.theme),
           { role: 'resetZoom' },
           { role: 'zoomIn' },
           { role: 'zoomOut' },
@@ -59,25 +65,34 @@ export function setMenu(text: Text, run: (action: MenuAction) => void): void {
           item('home', text.home),
           item('agents', text.agents),
           item('usage', text.usage),
-          item('settings', text.settings, 'Cmd+,'),
+          sep,
+          { label: text.space, enabled: false },
+          item('code', text.code),
+          item('sessions', text.sessions),
+          item('git', text.git),
+          item('terms', text.terms),
+          item('pulls', text.pulls),
+          item('skills', text.skills),
+          item('spaceUsage', text.spaceUsage),
           sep,
           item('next', text.next, 'Ctrl+Tab'),
           item('previous', text.previous, 'Shift+Ctrl+Tab'),
+          sep,
+          item('settings', text.settings, 'Cmd+,'),
         ],
       },
-      { role: 'windowMenu' },
+      { role: 'windowMenu', label: text.window },
       {
         role: 'help',
         label: text.help,
         submenu: [
           item('tour', text.tour),
+          item('setup', text.setup),
           item('keys', text.keys, 'F1'),
-          item('log', text.log),
           sep,
-          {
-            label: text.site,
-            click: () => void shell.openExternal('https://github.com/andreslon/codepilot'),
-          },
+          item('log', text.log),
+          link(text.issue, `${SITE}/issues/new/choose`),
+          link(text.site, SITE),
         ],
       },
     ]),

@@ -18,8 +18,8 @@ export function initials(name: string): string {
 }
 /** A steady colour for each space, from its id, among a few calm hues. */
 const HUES = [262, 200, 160, 30, 330, 100, 220, 0];
-const hueOf = (id: string) =>
-  HUES[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % HUES.length];
+export const hueOf = (id: string): number =>
+  HUES[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % HUES.length] ?? 0;
 
 /** Pages that every space has, so changing space keeps the page. */
 const SAME: Page[] = ['sessions', 'git', 'terms', 'pulls', 'kit', 'usage'];

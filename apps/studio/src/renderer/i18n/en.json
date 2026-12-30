@@ -537,7 +537,25 @@
   "welcome": {
     "title": "Which AI do you want to work with?",
     "text": "We looked for the ones on this computer. You can use another one in each space or session.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "steps": "Steps",
+    "look": "Look",
+    "ai": "AI",
+    "space": "Spaces",
+    "github": "GitHub",
+    "lookTitle": "Choose how it looks",
+    "lookText": "The window, the editor and the terminals change together. You can change it later in Settings.",
+    "spaceTitle": "Your spaces",
+    "spaceText": "A space is a project: one or several folders, with or without git. They sit on the left edge, and each one has its code, sessions, git and terminals.",
+    "found": "Folders where you already worked with an AI. One click makes each a space:",
+    "githubTitle": "GitHub, if you want",
+    "githubText": "A token lets CodePilot work with your pull requests. Everything else works without it, and you can add it later in Settings.",
+    "githubPulls": "See the pull requests of your spaces, comment, approve and merge them.",
+    "githubReview": "Ask an AI to review one in a separate copy, and publish its comments.",
+    "back": "Back",
+    "optional": "Optional",
+    "start": "Start",
+    "openText": "Each folder you choose becomes a space. Several folders in one space, or a clone, from + later."
   },
   "short": {
     "awake": "Awake",
@@ -607,7 +625,20 @@
       "tour": "Guided tour",
       "keys": "Keyboard shortcuts",
       "log": "Show the log of problems",
-      "site": "CodePilot on GitHub"
+      "site": "CodePilot on GitHub",
+      "edit": "Edit",
+      "window": "Window",
+      "theme": "Color theme…",
+      "space": "In the space",
+      "code": "Code",
+      "sessions": "Sessions",
+      "git": "Git",
+      "terms": "Terminals",
+      "pulls": "Pull requests",
+      "skills": "Skills",
+      "spaceUsage": "Usage of the space",
+      "setup": "Set up again…",
+      "issue": "Report a problem"
     }
   },
   "themes": {
