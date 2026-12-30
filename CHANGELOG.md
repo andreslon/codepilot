@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-29
+
 ### Added
 
 - The first run has four steps: the theme, with a live preview of the window; the AI and the language; the first spaces, from folders you choose or where you already worked with an AI; and an optional GitHub token, with what it is for.
