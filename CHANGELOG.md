@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-31
+
 ### Added
 
 - A new pull request can have its title and description written by the AI of the space, from the commits and the changes of the branch. It fills the pull request template of the repository when there is one.
