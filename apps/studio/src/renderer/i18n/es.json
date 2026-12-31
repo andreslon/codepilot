@@ -846,5 +846,13 @@
     "newTitle": "Nueva sesión en su propia rama",
     "newText": "La IA trabaja en una copia del repositorio en una rama nueva, así tus archivos no cambian. Revisa sus cambios en Git, luego abre un pull request o quita la carpeta.",
     "name": "Rama"
+  },
+  "review": {
+    "ask": "Pedir a la IA",
+    "title": "Pedir a la IA sobre {{file}}",
+    "lines": "Sobre las líneas {{from}} a {{to}}. Va a la IA abierta en este repositorio, o abre una.",
+    "whole": "Sobre todo el cambio. Selecciona líneas antes para señalarlas. Va a la IA abierta en este repositorio, o abre una.",
+    "comment": "Qué debe cambiar",
+    "send": "Enviar"
   }
 }

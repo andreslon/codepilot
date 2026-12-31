@@ -846,5 +846,13 @@
     "newTitle": "New session in its own branch",
     "newText": "The AI works in a copy of the repository on a new branch, so your files do not change. Review its changes in Git, then open a pull request or take the folder away.",
     "name": "Branch"
+  },
+  "review": {
+    "ask": "Ask the AI",
+    "title": "Ask the AI about {{file}}",
+    "lines": "About lines {{from}} to {{to}}. It goes to the AI open in this repository, or starts one.",
+    "whole": "About the whole change. Select lines first to point at them. It goes to the AI open in this repository, or starts one.",
+    "comment": "What should change",
+    "send": "Send"
   }
 }

@@ -4,7 +4,8 @@ import { Badge } from '../affect/badge';
 import { useTranslation } from 'react-i18next';
 import type { FileContent } from '../../shared/contract';
 import { ApiError, call, useLoad } from '../api';
-import { get, openFile, set, useApp, type Tab } from '../state';
+import { pasted } from '../../shared/paste';
+import { ask, get, openFile, openTab, set, startSession, useApp, type Tab } from '../state';
 import { Markdown } from './Markdown';
 import { docs, editorOptions, languageOf, monaco, openDoc, refreshDoc, saveDoc, uriOf } from './monaco';
 import { baseName, isIn, locate } from '../paths';
@@ -169,9 +170,33 @@ export function FileTab({ path, focus }: { path: string; focus: boolean }) {
 }
 
 let sideBySide = localStorage.getItem('studio.split') === '1';
+
+/** What the person says about lines of a change, for the AI that works in that repository. */
+function reviewPrompt(file: string, lines: [number, number] | null, code: string, comment: string): string {
+  let where = 'the changes';
+  if (lines) where = lines[0] === lines[1] ? `line ${lines[0]}` : `lines ${lines[0]}-${lines[1]}`;
+  return [`About ${where} of ${file}:`, code && `\`\`\`\n${code}\n\`\`\``, comment]
+    .filter(Boolean)
+    .join('\n');
+}
+/** Sends it to the AI open in the repository, or starts one with it. */
+async function tellAi(repo: string, text: string): Promise<void> {
+  const open = get()
+    .terms.filter((x) => x.ai && x.alive && isIn(repo, x.cwd))
+    .sort((a, b) => b.startedAt - a.startedAt)[0];
+  if (!open) {
+    await startSession({ folder: repo, prompt: text });
+    return;
+  }
+  await call('term.write', { id: open.id, data: pasted(text) });
+  // The AI takes the paste first; Enter after it sends it.
+  setTimeout(() => void call('term.write', { id: open.id, data: '\r' }), 300);
+  if (open.sessionId) openTab({ kind: 'session', id: open.sessionId });
+}
 export function DiffTab({ tab }: { tab: Extract<Tab, { kind: 'diff' }> }) {
   const { t } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
+  const editor = useRef<monaco.editor.IStandaloneDiffEditor | null>(null);
   const [split, setSplit] = useState(sideBySide);
   const touched = useApp((s) => (tab.sha ? 0 : s.touched[tab.repo]));
   const { data, error } = useLoad(
@@ -194,7 +219,9 @@ export function DiffTab({ tab }: { tab: Extract<Tab, { kind: 'diff' }> }) {
       modified: monaco.editor.createModel(data.after, language, uriOf(tab.file)),
     };
     e.setModel(model);
+    editor.current = e;
     return () => {
+      editor.current = null;
       e.dispose();
       model.original.dispose();
       model.modified.dispose();
@@ -202,6 +229,23 @@ export function DiffTab({ tab }: { tab: Extract<Tab, { kind: 'diff' }> }) {
     // Same text must not redraw the view while someone reads it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.before, data?.after, data?.binary, split, tab.file]);
+  /** The selected lines of the new text, or the whole change when none is selected. */
+  const askAi = async () => {
+    const side = editor.current?.getModifiedEditor();
+    const sel = side?.getSelection();
+    const picked = sel && !sel.isEmpty() ? sel : null;
+    const lines: [number, number] | null = picked ? [picked.startLineNumber, picked.endLineNumber] : null;
+    const code = picked && side ? (side.getModel()?.getValueInRange(picked) ?? '') : '';
+    const comment = await ask({
+      title: t('review.title', { file: baseName(tab.file) }),
+      text: lines ? t('review.lines', { from: lines[0], to: lines[1] }) : t('review.whole'),
+      yes: t('review.send'),
+      value: '',
+      label: t('review.comment'),
+    });
+    if (!comment?.trim()) return;
+    await tellAi(tab.repo, reviewPrompt(tab.file, lines, code.slice(0, 4000), comment.trim()));
+  };
   return (
     <>
       <div className="bar">
@@ -221,6 +265,9 @@ export function DiffTab({ tab }: { tab: Extract<Tab, { kind: 'diff' }> }) {
             [1, t('editor.split'), 'split-horizontal'],
           ]}
         />
+        <Button icon="comment-discussion" disabled={!data || data.binary} onClick={() => askAi()}>
+          {t('review.ask')}
+        </Button>
         <Button icon="go-to-file" onClick={() => data && openFile(data.path)}>
           {t('editor.openFile')}
         </Button>

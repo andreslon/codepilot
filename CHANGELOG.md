@@ -13,6 +13,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Spaces can be dragged to another place in the bar, and hidden from it without being removed. Hidden spaces stay one click away.
 - A space can have a budget of output tokens for the day or the last 7 days. You get a warning at 80% and at 100%, and its Usage page shows how much is left.
 - A session can start in its own branch, in a copy of the repository, so the AI does not touch your files. Git shows that branch next to the others, to commit, open a pull request, or take its folder away while the branch stays.
+- From the diff of a file, Ask the AI sends what should change, with the selected lines, to the AI open in that repository, or starts one with it.
 - Terminals find text with Cmd+F, clear with Cmd+K and select all with Cmd+A. Right click copies, pastes, finds and clears. Plain URLs open in the browser, and programs can copy with OSC 52, also over SSH.
 
 ### Fixed
