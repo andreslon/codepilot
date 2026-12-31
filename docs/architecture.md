@@ -82,6 +82,8 @@ Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files
 - **Hundreds of projects.** Only the folders of the projects in use are watched, up to 30, git and GitHub run eight at a time, and lists have limits.
 - **Repositories are untrusted.** Reading one never runs what it names. [Security controls](security-controls.md) has the details.
 - **Pull requests are reviewed in a copy.** It lives in `worktrees/<project>/<repository>-<number>-<commit>`, so it is always the commit on the screen. A new one replaces the old one, except when it has changes.
+- **An AI can work apart, on its own branch.** `sessions.start` with `branch` makes a git worktree in `branches/<project>/<repository>-<branch>` and starts the AI there. Unlike the copies of pull requests, the hooks of the repository run, because the code is the person's. `git.dropBranch` takes the folder away and keeps the branch.
+- **Each space can have tasks, a budget and its own place in the bar.** They are optional fields of the project: `tasks`, `budget` (output tokens per day or per 7 days, checked by `renderer/state/budget.ts`) and `hidden`. `projects.order` keeps the order the person drags.
 - **No database.** One JSON file is enough, and people can read it.
 - **A pasted picture becomes a file.** AI tools read files, not the clipboard. `fs.paste` saves PNG, JPEG, GIF and WebP up to 10 MB in `codepilot-pasted` in the temporary folder of the system, readable only by the person, and the message gets its path.
 
@@ -118,6 +120,7 @@ Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files
 | `window.json`      | Place of the window                                                                 |
 | `usage-index.json` | Numbers and the first characters of each message, to avoid reading everything again |
 | `worktrees/`       | Copies of pull requests under review                                                |
+| `branches/`        | Branches where an AI works apart from the files of the person                       |
 | `logs/studio.log`  | Errors, slow actions and clicks                                                     |
 
 For tests, `CODEPILOT_PROFILE` sets another data folder. It works only in development.
