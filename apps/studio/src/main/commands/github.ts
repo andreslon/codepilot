@@ -78,6 +78,26 @@ export function githubCommands(c: Context, g: Guard): Group<'github'> {
       }
       return { pulls: pulls.sort((a, b) => b.updatedAt - a.updatedAt), failed };
     },
+    'github.checks': async () => {
+      const client = system.github.client();
+      const out: Record<string, 'ok' | 'failed' | 'running'> = {};
+      if (!client) return out;
+      const rank = { none: 0, unknown: 0, ok: 1, running: 2, failed: 3 } as const;
+      await pool(
+        store.projects.flatMap((p) => p.folders.map((folder) => ({ p, folder }))),
+        async ({ p, folder }) => {
+          for (const repo of await reposIn(folder)) {
+            const [name, s] = await Promise.all([git.githubName(repo), git.status(repo)]);
+            if (!name || !s.branch) continue;
+            const checks = await client.branchChecks(name, s.branch).catch(() => 'none' as const);
+            const had = out[p.id];
+            if (checks !== 'none' && checks !== 'unknown' && (!had || rank[checks] > rank[had]))
+              out[p.id] = checks;
+          }
+        },
+      );
+      return out;
+    },
     'github.pull': ({ repo, number }) => github().pull(repo, number),
     'github.prepare': async ({ path }) => {
       const folder = g.inside(path);

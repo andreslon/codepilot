@@ -238,6 +238,18 @@ export class GitHub {
       threads: threads(inline),
     };
   }
+  /** The checks of the last commit GitHub has on a branch. A branch GitHub does not have has none. */
+  async branchChecks(repo: string, branch: string): Promise<PullDetail['checks']> {
+    try {
+      const r = await this.call<{ check_runs: Check[] }>(
+        `/repos/${repo}/commits/${encodeURIComponent(branch)}/check-runs?per_page=100`,
+      );
+      return summary(r.check_runs);
+    } catch (e) {
+      if (e instanceof StudioError && (e.code === 'noAccess' || e.code === 'failed')) return 'none';
+      throw e;
+    }
+  }
   async defaultBranch(repo: string): Promise<string> {
     return (await this.call<{ default_branch: string }>(`/repos/${repo}`)).default_branch;
   }

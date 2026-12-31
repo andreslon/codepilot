@@ -800,5 +800,9 @@
     "branch": "Branch",
     "anyBranch": "Any branch",
     "none": "No session matches."
+  },
+  "ci": {
+    "failed": "Checks failed",
+    "running": "Checks running"
   }
 }

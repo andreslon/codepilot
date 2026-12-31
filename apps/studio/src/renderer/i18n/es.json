@@ -800,5 +800,9 @@
     "branch": "Rama",
     "anyBranch": "Cualquier rama",
     "none": "Ninguna sesión coincide."
+  },
+  "ci": {
+    "failed": "Checks con fallos",
+    "running": "Checks corriendo"
   }
 }

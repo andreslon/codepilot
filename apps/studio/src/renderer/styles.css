@@ -3307,3 +3307,24 @@ form > .ui-tfc + .ui-tac {
   font: 700 10px/13px var(--sans);
   text-align: center;
 }
+/* The checks of GitHub, at the other corner: red when they failed, a turning ring while they run. */
+.space .avatar > .ci {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--bad);
+}
+.space .avatar > .ci.running {
+  background: var(--bg);
+  border: 2px solid var(--warn);
+  border-right-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .space .avatar > .ci.running {
+    animation: sp 1.6s linear infinite;
+  }
+}

@@ -246,6 +246,8 @@ export const INPUTS = {
   'github.connect': z.object({ token: z.string().trim().min(10).max(500) }),
   'github.disconnect': none,
   'github.pulls': z.object({ projectId: id.nullish() }),
+  /** The checks of the branch in use, for each space. */
+  'github.checks': none,
   'github.pull': pr,
   /** What a new pull request of the branch in use would have. */
   'github.prepare': repo,
@@ -604,6 +606,8 @@ export interface Outputs {
   'github.connect': { login: string };
   'github.disconnect': void;
   'github.pulls': { pulls: PullRow[]; failed: string[] };
+  /** Only the spaces with checks; none without GitHub. */
+  'github.checks': Record<string, 'ok' | 'failed' | 'running'>;
   'github.pull': PullDetail;
   'github.prepare': {
     repo: string;

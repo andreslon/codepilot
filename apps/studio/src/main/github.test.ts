@@ -137,3 +137,19 @@ it('does not approve commits that the person did not see', async () => {
   await expect(gh.review(o)).rejects.toMatchObject({ code: 'pullMoved' });
   expect(asked).toHaveLength(1);
 });
+it('sums up the checks of a branch, and has none for a branch GitHub does not know', async () => {
+  answer(200, {
+    check_runs: [
+      { status: 'completed', conclusion: 'success' },
+      { status: 'in_progress', conclusion: null },
+    ],
+  });
+  expect(await gh.branchChecks('a/b', 'feat/x')).toBe('running');
+  expect(asked[0]?.url).toBe('https://api.test/repos/a/b/commits/feat%2Fx/check-runs?per_page=100');
+  answer(200, { check_runs: [{ status: 'completed', conclusion: 'failure' }] });
+  expect(await gh.branchChecks('a/b', 'main')).toBe('failed');
+  answer(404, { message: 'Not Found' });
+  expect(await gh.branchChecks('a/b', 'local')).toBe('none');
+  answer(401, { message: 'Bad credentials' });
+  await expect(gh.branchChecks('a/b', 'main')).rejects.toMatchObject({ code: 'badToken' });
+});
