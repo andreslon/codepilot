@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- A new pull request can have its title and description written by the AI of the space, from the commits and the changes of the branch. It fills the pull request template of the repository when there is one.
+- Terminals find text with Cmd+F, clear with Cmd+K and select all with Cmd+A. Right click copies, pastes, finds and clears. Plain URLs open in the browser, and programs can copy with OSC 52, also over SSH.
+
+### Fixed
+
+- Text copied from a program in a terminal, such as a table from Claude Code, no longer turns into odd characters when the app opens from the Finder or the Dock.
+- Tables and emoji in terminals keep their lines and widths.
+
 ## [0.2.7] - 2026-12-29
 
 ### Added

@@ -3283,3 +3283,13 @@ form > .ui-tfc + .ui-tac {
   text-align: right;
   margin-right: 4px;
 }
+.pullhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.pullhead > p {
+  margin: 0;
+  min-width: 0;
+}

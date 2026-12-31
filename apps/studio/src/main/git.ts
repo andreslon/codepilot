@@ -468,6 +468,42 @@ export async function removeWorktree(path: string, target: string): Promise<void
 
 const LIMIT = 60_000;
 /** What a commit would take, as text for an AI: the staged changes, or every change when none is. */
+/** What a branch adds to its base, for an AI to describe: the commits, the diff, and the template of pull requests. */
+export async function branchWork(
+  path: string,
+  base: string,
+): Promise<{ commits: string; diff: string; template: string }> {
+  // The base GitHub knows is the one to compare with; the local one can be old or missing.
+  const remote = await read(path, ['rev-parse', '-q', '--verify', `refs/remotes/origin/${base}`]);
+  const from = remote.code === 0 ? `origin/${base}` : base;
+  const [log, diff, root] = await Promise.all([
+    read(path, ['log', '--format=%s%n%b', `${from}..HEAD`, '--']),
+    read(
+      path,
+      ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--stat', '--patch', `${from}...HEAD`, '--'],
+      {
+        max: LIMIT * 4,
+      },
+    ),
+    top(path),
+  ]);
+  if (log.code !== 0) throw new StudioError('failed', log.err.trim());
+  const names = [
+    '.github/pull_request_template.md',
+    '.github/PULL_REQUEST_TEMPLATE.md',
+    'docs/pull_request_template.md',
+    'pull_request_template.md',
+  ];
+  let template = '';
+  for (const name of names) {
+    const full = join(root, name);
+    if (!existsSync(full)) continue;
+    template = (await readFile(full, 'utf8')).slice(0, 8000);
+    break;
+  }
+  return { commits: log.out.trim().slice(0, 20_000), diff: diff.out.slice(0, LIMIT), template };
+}
+
 export async function pending(path: string): Promise<{ diff: string; recent: string }> {
   const flags = ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--stat', '--patch'];
   const staged = await read(path, [...flags, '--cached'], { max: LIMIT * 4 });

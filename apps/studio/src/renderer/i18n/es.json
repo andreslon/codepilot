@@ -675,7 +675,8 @@
     "draft": "Como borrador",
     "create": "Crear",
     "pushCreate": "Hacer push y crear",
-    "created": "Pull request creado"
+    "created": "Pull request creado",
+    "write": "Escribir con IA"
   },
   "keys": {
     "title": "Atajos de teclado",

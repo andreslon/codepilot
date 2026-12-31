@@ -25,6 +25,12 @@ export function gitCommands(g: Guard): Group<'git'> {
       if (!diff.trim()) throw new StudioError('failed', 'Nothing to commit.');
       return cleanMessage(await answer(i.ai, path, messagePrompt(diff, recent)));
     },
+    'git.pullText': async (i) => {
+      const path = g.inside(i.path);
+      const work = await git.branchWork(path, i.base);
+      if (!work.commits && !work.diff.trim()) throw new StudioError('failed', 'This branch has no changes.');
+      return pullText(await answer(i.ai, path, pullPrompt(work)));
+    },
     'git.log': (i) => git.log(g.inside(i.path), i.limit, i.all),
     'git.commitFiles': (i) => git.commitFiles(g.inside(i.path), i.sha),
     'git.branches': (i) => git.branches(g.inside(i.path)),
@@ -45,6 +51,31 @@ export function messagePrompt(diff: string, recent: string): string {
   ]
     .filter(Boolean)
     .join('\n\n');
+}
+export function pullPrompt(w: { commits: string; diff: string; template: string }): string {
+  return [
+    'Write the title and the description of a pull request for the branch below.',
+    'Follow the conventions of this repository: its instructions, a skill or command for pull requests if there is one, and the style of its commits.',
+    w.template
+      ? `Fill this template of the repository for the description, keeping its headings:\n${w.template}`
+      : 'Describe what changes and why, in short Markdown, with a list of the main changes.',
+    'Answer with the title on the first line, an empty line, then the description. No quotes, no code fence around the whole answer, no explanation.',
+    'Never mention an AI, and add no Co-Authored-By or "Generated with" line.',
+    w.commits && `Commits:\n${w.commits}`,
+    `Changes:\n${w.diff}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+/** The first line is the title, the rest the description. */
+export function pullText(text: string): { title: string; body: string } {
+  const [first = '', ...rest] = cleanMessage(text).split('\n');
+  const title = first
+    .replace(/^#+\s*/, '')
+    .replace(/^title:\s*/i, '')
+    .trim()
+    .slice(0, 250);
+  return { title, body: rest.join('\n').trim() };
 }
 /** Takes away a fence or quotes around the message, and any line where the AI names itself. */
 export function cleanMessage(text: string): string {

@@ -181,6 +181,7 @@ export const INPUTS = {
   'git.discard': files,
   'git.commit': z.object({ path, message: z.string().trim().min(1).max(10_000) }),
   'git.message': z.object({ path, ai: AiIdSchema }),
+  'git.pullText': z.object({ path, base: ref, ai: AiIdSchema }),
   'git.log': z.object({ path, limit: z.number().int().min(1).max(1000), all: z.boolean().optional() }),
   'git.commitFiles': z.object({ path, sha: ref }),
   'git.branches': repo,
@@ -573,6 +574,7 @@ export interface Outputs {
   'git.discard': void;
   'git.commit': void;
   'git.message': string;
+  'git.pullText': { title: string; body: string };
   'git.log': Commit[];
   'git.commitFiles': GitChange[];
   'git.branches': Branch[];

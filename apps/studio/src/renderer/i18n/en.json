@@ -675,7 +675,8 @@
     "draft": "As a draft",
     "create": "Create",
     "pushCreate": "Push and create",
-    "created": "Pull request created"
+    "created": "Pull request created",
+    "write": "Write with AI"
   },
   "keys": {
     "title": "Keyboard shortcuts",

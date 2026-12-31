@@ -256,3 +256,19 @@ describe('clone', () => {
     expect(['ext::sh -c x', '--upload-pack=x', 'file:///c', 'ssh://-oProxyCommand=x/a'].some(ok)).toBe(false);
   });
 });
+
+describe('work of a branch', () => {
+  it('gives the commits and the changes since the base', async () => {
+    await g('stash', '-u');
+    await g('switch', '-c', 'feature');
+    writeFileSync(join(dir, 'b.txt'), 'b\n');
+    await g('add', 'b.txt');
+    await g('commit', '-m', 'feat: add b');
+    const w = await git.branchWork(dir, 'main');
+    expect(w.commits).toContain('feat: add b');
+    expect(w.diff).toContain('+b');
+    await g('switch', 'main');
+    await g('branch', '-D', 'feature');
+    await g('stash', 'pop');
+  });
+});
