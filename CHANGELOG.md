@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-31
+
 ### Changed
 
 - The README shows a short GIF of the app, and the pictures show tasks and budgets of a space.
