@@ -18,6 +18,7 @@ import {
   useScope,
   openSession,
   set,
+  runTask,
   startSession,
   useApp,
   saveSettings,
@@ -173,6 +174,17 @@ export function Palette({ mode }: { mode: NonNullable<State['palette']> }) {
         run: run as () => void,
         keys: keys as string,
       }));
+    // The saved tasks of the space come first: they are what the person runs most.
+    if (scope)
+      commands.unshift(
+        ...(scope.tasks ?? []).map((x, i) => ({
+          key: `task${i}`,
+          label: `${t('tasks.one')}: ${x.name}`,
+          icon: <Icon n="tasklist" />,
+          run: () => void runTask(scope.id, x),
+          keys: '',
+        })),
+      );
     if (mode === 'themes') return query ? best(themes, (x) => `${x.label} ${x.hint}`, query, 200) : themes;
     if (query.startsWith('>')) return best(commands, (c) => c.label, query.slice(1).trim(), 30);
     const q = query.trim();

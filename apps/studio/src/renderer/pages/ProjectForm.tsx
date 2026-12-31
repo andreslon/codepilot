@@ -1,10 +1,11 @@
 /** Add or edit a project: one or several folders, with or without git. */
 import { useEffect, useState } from 'react';
 import { TextField } from '../affect/text-field';
+import { TextArea } from '../affect/text-area';
 import { Select } from '../affect/select';
 import { Badge } from '../affect/badge';
 import { useTranslation } from 'react-i18next';
-import { INPUTS, type AiId, type Events, type FolderInfo } from '../../shared/contract';
+import { INPUTS, type AiId, type Events, type FolderInfo, type Task } from '../../shared/contract';
 import { call, useLoad } from '../api';
 import { ask, attempt, get, goto, notify, openProject, removeProject, set, useApp } from '../state';
 import { baseName, samePath as same } from '../paths';
@@ -36,6 +37,9 @@ export function ProjectForm({ id }: { id: string }) {
   const [name, setName] = useState(old?.name ?? '');
   const [ai, setAi] = useState<AiId | ''>(old?.ai ?? '');
   const [folders, setFolders] = useState<string[]>(old?.folders ?? []);
+  const [tasks, setTasks] = useState<Task[]>(old?.tasks ?? []);
+  const editTask = (i: number, patch: Partial<Task>) =>
+    setTasks((all) => all.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const add = (list: string[]) =>
     setFolders((f) => [...f, ...list.filter((x) => !f.some((y) => same(x, y)))]);
   useEffect(() => {
@@ -57,6 +61,10 @@ export function ProjectForm({ id }: { id: string }) {
         name: name.trim() || auto,
         folders,
         ai: ai || null,
+        // A task with no name takes the start of its prompt; one with no prompt is dropped.
+        tasks: tasks
+          .map((x) => ({ name: (x.name.trim() || x.prompt.trim()).slice(0, 60), prompt: x.prompt.trim() }))
+          .filter((x) => x.prompt),
       });
       set({ projects: await call('projects.list'), sessions: await call('sessions.list') });
       openProject(p.id);
@@ -221,6 +229,47 @@ export function ProjectForm({ id }: { id: string }) {
           ]}
         />
       </div>
+      <section>
+        <div className="h2row">
+          <H2 icon="tasklist">{t('tasks.title')}</H2>
+          <span className="sp" />
+          <Button
+            icon="add"
+            disabled={tasks.length >= 30}
+            onClick={() => setTasks([...tasks, { name: '', prompt: '' }])}
+          >
+            {t('tasks.add')}
+          </Button>
+        </div>
+        <p className="mut">{t('tasks.intro')}</p>
+        {tasks.map((x, i) => (
+          <div key={i} className="task">
+            <div className="grow">
+              <TextField
+                label={t('common.name')}
+                value={x.name}
+                maxLength={60}
+                placeholder={t('tasks.namePlaceholder')}
+                onChange={(e) => editTask(i, { name: e.target.value })}
+              />
+              <TextArea
+                label={t('tasks.prompt')}
+                value={x.prompt}
+                minRows={2}
+                maxRows={8}
+                maxLength={10_000}
+                placeholder={t('tasks.promptPlaceholder')}
+                onChange={(e) => editTask(i, { prompt: e.target.value })}
+              />
+            </div>
+            <IconButton
+              icon="trash"
+              label={t('tasks.remove', { name: x.name || x.prompt.slice(0, 30) })}
+              onClick={() => setTasks(tasks.filter((_, j) => j !== i))}
+            />
+          </div>
+        ))}
+      </section>
       <div className="btns">
         {!old && folders.length > 1 && (
           <Button primary icon="add" onClick={saveEach}>

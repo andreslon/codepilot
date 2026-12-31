@@ -3,7 +3,17 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Outputs, Project } from '../../shared/contract';
 import { call } from '../api';
-import { byActivity, get, openProject, removeProject, set, startSession, useApp, type Page } from '../state';
+import {
+  byActivity,
+  get,
+  openProject,
+  removeProject,
+  runTask,
+  set,
+  startSession,
+  useApp,
+  type Page,
+} from '../state';
 import { cx, Icon, openMenu } from './ui';
 
 /** Names longer than this end with an ellipsis, so every tile is as wide as the others. */
@@ -79,6 +89,11 @@ function Tile({
       onContextMenu={(e) =>
         openMenu(e, [
           { label: t('side.newSession'), icon: 'add', run: () => void startSession({ projectId: p.id }) },
+          ...(p.tasks ?? []).map((x) => ({
+            label: x.name,
+            icon: 'tasklist',
+            run: () => void runTask(p.id, x),
+          })),
           { label: t('project.edit'), icon: 'edit', run: () => set({ editing: p.id }) },
           { label: t('project.remove'), icon: 'trash', run: () => void removeProject(p) },
         ])

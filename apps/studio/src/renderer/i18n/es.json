@@ -804,5 +804,16 @@
   "ci": {
     "failed": "Checks con fallos",
     "running": "Checks corriendo"
+  },
+  "tasks": {
+    "title": "Tareas",
+    "one": "Tarea",
+    "add": "Agregar una tarea",
+    "edit": "Editar tareas",
+    "intro": "Prompts que lanzas seguido en este espacio. Cada uno abre una sesión nueva con él, desde el menú del espacio, la página Sesiones o los comandos (Cmd+Shift+P).",
+    "namePlaceholder": "Arreglar el lint",
+    "prompt": "Prompt",
+    "promptPlaceholder": "Corre el linter, arregla todos los errores y corre los tests.",
+    "remove": "Quitar {{name}}"
   }
 }

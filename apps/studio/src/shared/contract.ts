@@ -19,8 +19,14 @@ export const ProjectSchema = z.object({
   /** The first folder is the main one: sessions start there. */
   folders: z.array(path).min(1).max(30),
   ai: AiIdSchema.nullish(),
+  /** Prompts the person starts often in this space, such as "fix the lint". */
+  tasks: z
+    .array(z.object({ name: z.string().trim().min(1).max(60), prompt: z.string().trim().min(1).max(10_000) }))
+    .max(30)
+    .optional(),
 });
 export type Project = z.infer<typeof ProjectSchema>;
+export type Task = NonNullable<Project['tasks']>[number];
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/);
 export const SettingsSchema = z.object({

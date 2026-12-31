@@ -804,5 +804,16 @@
   "ci": {
     "failed": "Checks failed",
     "running": "Checks running"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "one": "Task",
+    "add": "Add a task",
+    "edit": "Edit tasks",
+    "intro": "Prompts you start often in this space. Each one opens a new session with it, from the space menu, the Sessions page or the commands (Cmd+Shift+P).",
+    "namePlaceholder": "Fix the lint",
+    "prompt": "Prompt",
+    "promptPlaceholder": "Run the linter, fix every error, and run the tests.",
+    "remove": "Remove {{name}}"
   }
 }

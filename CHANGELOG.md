@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - A new pull request can have its title and description written by the AI of the space, from the commits and the changes of the branch. It fills the pull request template of the repository when there is one.
 - Home and the Dock show how many sessions wait for you, across every space.
 - Each space shows when the GitHub checks of its branch failed, with a red dot, or are running. Passing checks stay quiet.
+- Spaces keep tasks: saved prompts such as "fix the lint" that open a new session from the space menu, the Sessions page or the commands.
 - Terminals find text with Cmd+F, clear with Cmd+K and select all with Cmd+A. Right click copies, pastes, finds and clears. Plain URLs open in the browser, and programs can copy with OSC 52, also over SSH.
 
 ### Fixed

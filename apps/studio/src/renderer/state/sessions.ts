@@ -1,5 +1,5 @@
 /** Starts and opens sessions and terminals, and says what waits for the person. */
-import type { AiId, Project, Session, TermInfo } from '../../shared/contract';
+import type { AiId, Project, Session, Task, TermInfo } from '../../shared/contract';
 import { call } from '../api';
 import i18n from '../i18n';
 import { baseName } from '../paths';
@@ -35,6 +35,10 @@ function needProject(): void {
   notify(i18n.t('project.needOne'));
 }
 /** Returns whether it started. */
+/** Starts a session with a saved prompt of the space. */
+export function runTask(projectId: string, task: Task): Promise<boolean> {
+  return startSession({ projectId, prompt: task.prompt });
+}
 export async function startSession(
   o: {
     projectId?: string | undefined;

@@ -87,8 +87,11 @@ export class Store {
     return this.data.settings;
   }
   saveProject(input: Omit<Project, 'id'> & { id?: string | undefined }): Project {
-    const project: Project = { ...input, id: input.id ?? randomUUID() };
     const { projects } = this.data;
+    const old = projects.find((p) => p.id === input.id);
+    // Who does not send the tasks keeps them.
+    const project: Project = { tasks: old?.tasks, ...input, id: input.id ?? randomUUID() };
+    if (!project.tasks?.length) delete project.tasks;
     // A new list every time: others keep what they worked out from the old one.
     this.data.projects = projects.some((p) => p.id === project.id)
       ? projects.map((p) => (p.id === project.id ? project : p))

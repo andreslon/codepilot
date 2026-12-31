@@ -3,8 +3,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Session } from '../../shared/contract';
 import { SessionRow } from '../parts/Side';
-import { Button, Empty, SearchField, Segmented } from '../parts/ui';
-import { startSession, useApp, useScope } from '../state';
+import { Button, Empty, Icon, SearchField, Segmented } from '../parts/ui';
+import { runTask, set, startSession, useApp, useScope } from '../state';
 import { About } from './Home';
 
 type Show = 'all' | 'open' | 'waiting';
@@ -45,6 +45,23 @@ export function SpaceSessions() {
         <Button icon="add" primary onClick={() => void startSession({ projectId: scope.id })}>
           {t('side.newSession')}
         </Button>
+      </div>
+      <div className="chips tasks" role="group" aria-label={t('tasks.title')}>
+        {(scope.tasks ?? []).map((x) => (
+          <button
+            key={x.name}
+            type="button"
+            className="chip"
+            title={x.prompt}
+            onClick={() => void runTask(scope.id, x)}
+          >
+            <Icon n="tasklist" /> {x.name}
+          </button>
+        ))}
+        <button type="button" className="chip ghost" onClick={() => set({ editing: scope.id })}>
+          <Icon n={scope.tasks?.length ? 'edit' : 'add'} />{' '}
+          {t(scope.tasks?.length ? 'tasks.edit' : 'tasks.add')}
+        </button>
       </div>
       <div className="filters">
         <Segmented

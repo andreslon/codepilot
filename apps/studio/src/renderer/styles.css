@@ -3328,3 +3328,27 @@ form > .ui-tfc + .ui-tac {
     animation: sp 1.6s linear infinite;
   }
 }
+.chips.tasks {
+  margin-bottom: 10px;
+}
+.chips.tasks .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+}
+.chips.tasks .chip.ghost {
+  color: var(--mut);
+  border-style: dashed;
+}
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--ln);
+}
+.task > .grow {
+  display: grid;
+  gap: 8px;
+}

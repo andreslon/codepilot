@@ -80,6 +80,13 @@ describe('store', () => {
     expect(new Store(file).projects).toEqual([]);
     expect(existsSync(`${file}.damaged`)).toBe(true);
   });
+  it('keeps the tasks of a space when a change does not send them', () => {
+    const s = new Store(join(dir, 'tasks.json'));
+    const task = { name: 'Lint', prompt: 'Fix the lint.' };
+    const p = s.saveProject({ name: 'Shop', folders: [dir], tasks: [task] });
+    expect(s.saveProject({ id: p.id, name: 'Shop 2', folders: [dir] }).tasks).toEqual([task]);
+    expect(s.saveProject({ id: p.id, name: 'Shop 2', folders: [dir], tasks: [] }).tasks).toBeUndefined();
+  });
 });
 
 describe('window', () => {
