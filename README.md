@@ -6,7 +6,7 @@ An IDE puts the editor at the center. An ADE puts the AI agents there: you start
 
 Windows, macOS and Linux. English and Spanish. Free and open source. [Leer en español](README.es.md).
 
-![A file and an AI session side by side, with the changes of the branch](docs/images/workbench.png)
+![A tour: Home, a space with its tasks, a new branch for the AI, the changes, asking the AI about a diff, the budget and the menu of a space](docs/images/demo.gif)
 
 > Version 0.2, in daily use on macOS and Windows. Linux installers are built on every release: if you use it there, tell us how it goes.
 
@@ -53,7 +53,7 @@ bun run dev
 | **Updates**       | New versions come from GitHub releases. Install now, when you close the app, or later.                                                                                                                                                                                                        |
 | **Menu bar**      | On macOS: File, Edit, View, Go, Window and Help. Go opens each page of the space; Help repeats the tour or the first setup.                                                                                                                                                                   |
 
-![A tour: Home, a space with its tasks, a new branch for the AI, the changes, asking the AI about a diff, the budget and the menu of a space](docs/images/demo.gif)
+![A file and an AI session side by side, with the changes of the branch](docs/images/workbench.png)
 
 ![First run: choose the theme with a preview of the window](docs/images/welcome.png)
 

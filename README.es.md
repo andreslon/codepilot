@@ -6,7 +6,7 @@ Un IDE pone el editor en el centro. Un ADE pone ahí a los agentes de IA: inicia
 
 Windows, macOS y Linux. Español e inglés. Libre y de código abierto. [Read in English](README.md).
 
-![Un archivo y una sesión de IA lado a lado, con los cambios de la rama](docs/images/workbench.png)
+![Un recorrido: Inicio, un espacio con sus tareas, una rama nueva para la IA, los cambios, preguntarle a la IA sobre un diff, el presupuesto y el menú de un espacio](docs/images/demo.gif)
 
 > Versión 0.2, en uso diario en macOS y Windows. Los instaladores de Linux se crean en cada release: si lo usas ahí, cuéntanos cómo te va.
 
@@ -53,7 +53,7 @@ bun run dev
 | **Actualizaciones** | Las versiones nuevas llegan de los releases de GitHub. Instala ahora, al cerrar la app o después.                                                                                                                                                                                                               |
 | **Barra de menú**   | En macOS: Archivo, Editar, Ver, Ir, Ventana y Ayuda. Ir abre cada página del espacio; Ayuda repite el recorrido o la primera configuración.                                                                                                                                                                     |
 
-![Un recorrido: Inicio, un espacio con sus tareas, una rama nueva para la IA, los cambios, preguntarle a la IA sobre un diff, el presupuesto y el menú de un espacio](docs/images/demo.gif)
+![Un archivo y una sesión de IA lado a lado, con los cambios de la rama](docs/images/workbench.png)
 
 ![Primer arranque: elige el tema con una vista previa de la ventana](docs/images/welcome.png)
 
