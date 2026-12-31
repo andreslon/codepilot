@@ -10,7 +10,7 @@ const SITE = 'https://github.com/andreslon/codepilot';
  * The window already handles every shortcut, so the menu only shows them: registering them here too
  * would run each action twice, or take keys that the terminal needs.
  */
-export function setMenu(text: Text, run: (action: MenuAction) => void): void {
+export function setMenu(text: Text, run: (action: MenuAction) => void, language: 'auto' | 'en' | 'es'): void {
   if (process.platform !== 'darwin') return Menu.setApplicationMenu(null);
   const item = (action: MenuAction, label: string, accelerator?: string): MenuItemConstructorOptions => ({
     label,
@@ -52,6 +52,21 @@ export function setMenu(text: Text, run: (action: MenuAction) => void): void {
           item('down', text.down, 'Shift+Cmd+\\'),
           sep,
           item('theme', text.theme),
+          {
+            label: text.language,
+            submenu: (
+              [
+                ['langAuto', 'auto', text.languageAuto],
+                ['langEn', 'en', 'English'],
+                ['langEs', 'es', 'Español'],
+              ] as const
+            ).map(([action, value, label]) => ({
+              label,
+              type: 'radio' as const,
+              checked: language === value,
+              click: () => run(action),
+            })),
+          },
           { role: 'resetZoom' },
           { role: 'zoomIn' },
           { role: 'zoomOut' },

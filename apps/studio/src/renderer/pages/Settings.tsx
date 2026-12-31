@@ -186,6 +186,7 @@ export function SettingsPage() {
       <About all />
       <section>
         <H2 icon="globe">{t('settings.language')}</H2>
+        <p className="mut">{t('settings.languageHint')}</p>
         <LanguagePicker />
       </section>
       <section>

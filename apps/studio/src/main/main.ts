@@ -245,7 +245,7 @@ async function start(): Promise<void> {
     replace: (order) => replaceInThread(join(__dirname, 'search-worker.cjs'), order),
     watch: (folder) => watchers.add(folder),
     cloneProgress: (p) => send('clone.progress', p),
-    menu: () => setMenu(text().menu, (action) => send('menu.run', { action })),
+    menu: () => setMenu(text().menu, (action) => send('menu.run', { action }), store.settings.language),
     changed: () => {
       watchers.keep(store.projects.flatMap((p) => p.folders));
       pushSessions();
@@ -310,7 +310,7 @@ async function start(): Promise<void> {
   });
 
   // macOS needs a menu for copy, paste and quit. Elsewhere the interface has its own.
-  setMenu(text().menu, (action) => send('menu.run', { action }));
+  setMenu(text().menu, (action) => send('menu.run', { action }), store.settings.language);
   win = openWindow(log, store.settings.look ?? DARK);
   updater.start();
   app.on('second-instance', () => {

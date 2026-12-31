@@ -544,7 +544,8 @@
     "help": "Ayuda",
     "sign": "Permitir que la IA firme lo que publica",
     "signHint": "Commits, pull requests y comentarios. Sin esto, ninguno nombra a Claude ni a otra IA. Aplica a sesiones nuevas.",
-    "behavior": "Comportamiento"
+    "behavior": "Comportamiento",
+    "languageHint": "La app habla español e inglés. Arranca en el idioma de tu equipo; cámbialo aquí, en Ver > Idioma o con los comandos (Cmd+Shift+P)."
   },
   "welcome": {
     "title": "¿Con qué IA quieres trabajar?",
@@ -650,7 +651,9 @@
       "skills": "Skills",
       "spaceUsage": "Uso del espacio",
       "setup": "Configurar de nuevo…",
-      "issue": "Reportar un problema"
+      "issue": "Reportar un problema",
+      "language": "Idioma",
+      "languageAuto": "El del equipo"
     }
   },
   "themes": {

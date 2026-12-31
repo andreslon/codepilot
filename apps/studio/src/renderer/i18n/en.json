@@ -544,7 +544,8 @@
     "help": "Help",
     "sign": "Let the AI sign what it publishes",
     "signHint": "Commits, pull requests and comments. Without it, none of them names Claude or another AI. It applies to new sessions.",
-    "behavior": "Behavior"
+    "behavior": "Behavior",
+    "languageHint": "The app speaks English and Spanish. It starts in the language of your computer; change it here, in View > Language, or with the commands (Cmd+Shift+P)."
   },
   "welcome": {
     "title": "Which AI do you want to work with?",
@@ -650,7 +651,9 @@
       "skills": "Skills",
       "spaceUsage": "Usage of the space",
       "setup": "Set up again…",
-      "issue": "Report a problem"
+      "issue": "Report a problem",
+      "language": "Language",
+      "languageAuto": "Same as the computer"
     }
   },
   "themes": {

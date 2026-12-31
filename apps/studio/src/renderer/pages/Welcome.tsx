@@ -52,6 +52,8 @@ export function AiPicker({ value, onChange }: { value: AiId | null; onChange: (i
     </div>
   );
 }
+/** The language the computer asks for, by its own name. */
+const systemLanguage = (): string => (/^es\b/i.test(navigator.language) ? 'Español' : 'English');
 export function LanguagePicker() {
   const { t } = useTranslation();
   const language = useApp((s) => s.settings.language);
@@ -61,7 +63,7 @@ export function LanguagePicker() {
       value={language}
       onChange={(v) => void saveSettings({ language: v })}
       options={[
-        ['auto', t('settings.auto')],
+        ['auto', `${t('settings.auto')} (${systemLanguage()})`],
         ['en', 'English'],
         ['es', 'Español'],
       ]}
