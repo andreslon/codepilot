@@ -3352,3 +3352,18 @@ form > .ui-tfc + .ui-tac {
   display: grid;
   gap: 8px;
 }
+/* Where a dragged space lands. */
+.space.aim-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.space.aim-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.space.hidden .avatar {
+  opacity: 0.6;
+}
+.space.more .avatar {
+  background: transparent;
+  border: 1px dashed var(--ln2);
+  color: var(--mut);
+}

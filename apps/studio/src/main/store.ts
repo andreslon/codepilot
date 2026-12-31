@@ -90,14 +90,37 @@ export class Store {
     const { projects } = this.data;
     const old = projects.find((p) => p.id === input.id);
     // Who does not send the tasks keeps them.
-    const project: Project = { tasks: old?.tasks, ...input, id: input.id ?? randomUUID() };
+    const project: Project = {
+      tasks: old?.tasks,
+      hidden: old?.hidden,
+      ...input,
+      id: input.id ?? randomUUID(),
+    };
     if (!project.tasks?.length) delete project.tasks;
+    if (!project.hidden) delete project.hidden;
     // A new list every time: others keep what they worked out from the old one.
     this.data.projects = projects.some((p) => p.id === project.id)
       ? projects.map((p) => (p.id === project.id ? project : p))
       : [...projects, project];
     this.save();
     return project;
+  }
+  /** Puts the spaces in this order. Spaces it does not name keep their place at the end. */
+  orderProjects(ids: string[]): void {
+    const at = (p: Project) => {
+      const i = ids.indexOf(p.id);
+      return i < 0 ? ids.length : i;
+    };
+    this.data.projects = [...this.data.projects].sort((a, b) => at(a) - at(b));
+    this.save();
+  }
+  hideProject(id: string, hidden: boolean): void {
+    this.data.projects = this.data.projects.map((p) => {
+      if (p.id !== id) return p;
+      const { hidden: _, ...rest } = p;
+      return hidden ? { ...rest, hidden } : rest;
+    });
+    this.save();
   }
   removeProject(id: string): void {
     this.data.projects = this.data.projects.filter((p) => p.id !== id);

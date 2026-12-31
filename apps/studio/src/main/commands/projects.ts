@@ -29,6 +29,14 @@ export function projectCommands(c: Context, g: Guard): Group<'projects'> {
       c.changed();
       return saved;
     },
+    'projects.order': ({ ids }) => {
+      store.orderProjects(ids);
+      c.changed();
+    },
+    'projects.hide': ({ id, hidden }) => {
+      store.hideProject(id, hidden);
+      c.changed();
+    },
     'projects.remove': ({ id }) => {
       store.removeProject(id);
       c.changed();

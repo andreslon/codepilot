@@ -80,6 +80,17 @@ describe('store', () => {
     expect(new Store(file).projects).toEqual([]);
     expect(existsSync(`${file}.damaged`)).toBe(true);
   });
+  it('orders the spaces as dragged, and hides one without losing it', () => {
+    const s = new Store(join(dir, 'order.json'));
+    const [a, b, c] = ['a', 'b', 'c'].map((name) => s.saveProject({ name, folders: [dir] }));
+    s.orderProjects([c?.id ?? '', a?.id ?? '']);
+    expect(s.projects.map((p) => p.name)).toEqual(['c', 'a', 'b']);
+    s.hideProject(b?.id ?? '', true);
+    expect(s.projects.find((p) => p.name === 'b')?.hidden).toBe(true);
+    expect(s.saveProject({ id: b?.id, name: 'b2', folders: [dir] }).hidden).toBe(true);
+    s.hideProject(b?.id ?? '', false);
+    expect('hidden' in (s.projects.find((p) => p.name === 'b2') ?? {})).toBe(false);
+  });
   it('keeps the tasks of a space when a change does not send them', () => {
     const s = new Store(join(dir, 'tasks.json'));
     const task = { name: 'Lint', prompt: 'Fix the lint.' };

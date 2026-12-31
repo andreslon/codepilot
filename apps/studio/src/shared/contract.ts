@@ -24,6 +24,8 @@ export const ProjectSchema = z.object({
     .array(z.object({ name: z.string().trim().min(1).max(60), prompt: z.string().trim().min(1).max(10_000) }))
     .max(30)
     .optional(),
+  /** Out of the bar on the left, still in the lists. */
+  hidden: z.boolean().optional(),
 });
 export type Project = z.infer<typeof ProjectSchema>;
 export type Task = NonNullable<Project['tasks']>[number];
@@ -121,6 +123,9 @@ export const INPUTS = {
   'projects.list': none,
   'projects.save': ProjectSchema.partial({ id: true }),
   'projects.remove': z.object({ id }),
+  /** The order of the spaces in the bar, as the person drags them. */
+  'projects.order': z.object({ ids: z.array(id).max(1000) }),
+  'projects.hide': z.object({ id, hidden: z.boolean() }),
   'projects.importWorkspace': z.object({ file: path.regex(/\.code-workspace$/i) }),
   /** Only addresses that git reaches by https or ssh: others can run programs. */
   'projects.clone': z.object({
@@ -551,6 +556,8 @@ export interface Outputs {
   'projects.list': Project[];
   'projects.save': Project;
   'projects.remove': void;
+  'projects.order': void;
+  'projects.hide': void;
   'projects.importWorkspace': { name: string; folders: string[] };
   'projects.clone': string;
   'projects.cloneCancel': void;

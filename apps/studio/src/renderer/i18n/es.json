@@ -143,7 +143,11 @@
       "resolve": "Resolviendo cambios {{percent}}%",
       "checkout": "Escribiendo archivos {{percent}}%"
     },
-    "cloneCancel": "Cancelar clonación"
+    "cloneCancel": "Cancelar clonación",
+    "hide": "Ocultar de la barra",
+    "show": "Mostrar en la barra",
+    "hiddenSpaces_one": "{{count}} espacio oculto",
+    "hiddenSpaces_other": "{{count}} espacios ocultos"
   },
   "side": {
     "sessions": "Sesiones",
