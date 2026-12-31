@@ -195,6 +195,8 @@ async function start(): Promise<void> {
     last = key;
     send('sessions.changed', list);
     attention.check(list);
+    // The Dock, and the launcher on Linux, count the sessions that wait for the person.
+    app.setBadgeCount(list.filter((s) => s.state === 'waiting').length);
   };
   const terms = new Terminals(
     (id, chunk) => send('term.data', { id, data: chunk }),

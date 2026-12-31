@@ -128,10 +128,13 @@ function RailButton({
   on,
   run,
   mark,
+  count = 0,
   tour,
 }: {
   tour: string;
   mark?: boolean;
+  /** How many things wait for the person here. */
+  count?: number;
   icon: string;
   label: string;
   name: string;
@@ -150,7 +153,7 @@ function RailButton({
     >
       <span className="glyph">
         <Icon n={icon} />
-        {mark && <i />}
+        {count > 0 ? <b className="count">{count > 9 ? '9+' : count}</b> : mark && <i />}
       </span>
       <small>{name}</small>
     </button>
@@ -168,6 +171,7 @@ function Nav() {
   const inSpace = useInSpace();
   const edited = editing && editing !== 'new' ? editing : null;
   const active = inSpace ? (edited ?? scope?.id ?? null) : null;
+  const waiting = useApp((s) => s.sessions.filter((x) => x.state === 'waiting').length);
   return (
     <SpaceBar
       active={active}
@@ -175,8 +179,9 @@ function Nav() {
         <RailButton
           tour="home"
           icon="home"
-          label={t('nav.home')}
+          label={waiting ? `${t('nav.home')}: ${t('status.waiting', { count: waiting })}` : t('nav.home')}
           name={t('nav.home')}
+          count={waiting}
           on={page === 'home' && !editing}
           run={() => goEverywhere('home')}
         />
