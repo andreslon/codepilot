@@ -260,7 +260,15 @@
     "new": "Nueva terminal",
     "kill": "Cerrar {{name}}",
     "empty": "No hay terminales abiertas.",
-    "ended": "Terminada"
+    "ended": "Terminada",
+    "copy": "Copiar",
+    "paste": "Pegar",
+    "selectAll": "Seleccionar todo",
+    "find": "Buscar",
+    "clear": "Limpiar",
+    "notFound": "Sin resultados",
+    "previous": "Anterior",
+    "next": "Siguiente"
   },
   "search": {
     "placeholder": "Buscar en el espacio",

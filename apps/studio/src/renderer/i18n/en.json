@@ -260,7 +260,15 @@
     "new": "New terminal",
     "kill": "Close {{name}}",
     "empty": "No terminals open.",
-    "ended": "Ended"
+    "ended": "Ended",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select all",
+    "find": "Find",
+    "clear": "Clear",
+    "notFound": "No results",
+    "previous": "Previous",
+    "next": "Next"
   },
   "search": {
     "placeholder": "Search in the space",

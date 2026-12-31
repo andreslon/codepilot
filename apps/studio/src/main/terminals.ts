@@ -1,5 +1,6 @@
 /** Terminals: a real pseudo terminal per tab, with enough history to redraw after a reload. */
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { spawn, type IPty } from 'node-pty';
 import type { AiId, TermInfo } from '../shared/contract';
 
@@ -28,6 +29,19 @@ export function defaultShell(): { file: string; args: string[] } {
   return { file: process.env.SHELL || '/bin/bash', args: ['-l'] };
 }
 
+/**
+ * An app opened from the Finder or the Dock gets no locale. Programs in its terminals then read
+ * text as Mac Roman: `pbcopy` turns `┌` into `‚îå`. Give them UTF-8, in the language of the system.
+ */
+export function utf8Locale(env: Record<string, string>): Record<string, string> {
+  if (process.platform === 'win32') return {};
+  if (/utf-?8/i.test(env.LC_ALL || env.LC_CTYPE || env.LANG || '')) return {};
+  const name = `${Intl.DateTimeFormat().resolvedOptions().locale.replace('-', '_')}.UTF-8`;
+  if (process.platform === 'darwin')
+    return { LANG: existsSync(`/usr/share/locale/${name}`) ? name : 'en_US.UTF-8' };
+  return { LANG: 'C.UTF-8' };
+}
+
 export class Terminals {
   private readonly terms = new Map<string, Term>();
   constructor(
@@ -46,7 +60,7 @@ export class Terminals {
       cwd: o.cwd,
       cols: o.cols ?? 100,
       rows: o.rows ?? 30,
-      env: { ...env, COLORTERM: 'truecolor', TERM_PROGRAM: 'CodePilot', ...o.env },
+      env: { ...env, ...utf8Locale(env), COLORTERM: 'truecolor', TERM_PROGRAM: 'CodePilot', ...o.env },
     });
     const info: TermInfo = {
       id: randomUUID(),

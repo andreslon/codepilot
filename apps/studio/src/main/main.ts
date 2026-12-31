@@ -6,6 +6,7 @@ import {
   ipcMain,
   net,
   powerSaveBlocker,
+  clipboard,
   protocol,
   screen,
   session,
@@ -256,6 +257,15 @@ async function start(): Promise<void> {
       reveal: (path) => shell.showItemInFolder(path),
       trash: (path) => shell.trashItem(path),
       pick,
+      copy: (text) => {
+        void clipboard.writeText(text);
+      },
+      pasted: async () => {
+        const text = await clipboard.readText();
+        if (text) return text;
+        const items = await clipboard.read();
+        return items.some((i) => i.types.some((t) => t.startsWith('image/'))) ? null : '';
+      },
       awake,
       updates: updater,
       github: {

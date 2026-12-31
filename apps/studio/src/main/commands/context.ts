@@ -22,6 +22,10 @@ export interface System {
   pick: (o: Input<'fs.pick'>) => Promise<string[]>;
   /** New versions of the app. */
   updates: Pick<Updater, 'state' | 'check' | 'install'>;
+  /** Writes a text in the clipboard of the system. */
+  copy: (text: string) => void;
+  /** The text of the clipboard, or null when it holds a picture. */
+  pasted: () => Promise<string | null>;
   /** Keeps the screen on, and says whether it does. */
   awake: (on: boolean) => boolean;
   /** Colors of the window itself. */

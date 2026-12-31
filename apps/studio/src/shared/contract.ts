@@ -102,6 +102,8 @@ export const INPUTS = {
   'app.showLog': none,
   /** Keeps the screen on, so the computer does not lock while the AI works. */
   'app.awake': z.object({ on: z.boolean() }),
+  'app.copy': z.object({ text: z.string().max(1_000_000) }),
+  'app.paste': none,
   'update.state': none,
   /** Looks now, also when updates are off. */
   'update.check': none,
@@ -528,6 +530,8 @@ export interface Outputs {
   'app.log': void;
   'app.showLog': void;
   'app.awake': boolean;
+  'app.copy': void;
+  'app.paste': string | null;
   'update.state': UpdateState;
   'update.check': UpdateState;
   'update.install': void;

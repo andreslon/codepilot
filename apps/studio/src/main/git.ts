@@ -176,7 +176,8 @@ async function top(path: string): Promise<string> {
   while (!existsSync(join(holder, '.git')) && dirname(holder) !== holder) holder = dirname(holder);
   const [a, b] = await Promise.all([realpath(root), realpath(holder)]);
   if (!same(a, b)) throw new StudioError('outside', root);
-  return root;
+  // Git resolves links (`/var` is `/private/var` on macOS): keep the path as the person gave it, like `status`.
+  return holder;
 }
 
 export async function diff(

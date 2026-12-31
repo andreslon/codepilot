@@ -1,10 +1,15 @@
 /** Terminals live outside React, so changing tabs never loses their screen. */
 import { FitAddon } from '@xterm/addon-fit';
+import { SearchAddon } from '@xterm/addon-search';
+import { Unicode11Addon } from '@xterm/addon-unicode11';
+import { WebLinksAddon } from '@xterm/addon-web-links';
+import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal as XTerm, type ITheme } from '@xterm/xterm';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { printable } from '../../shared/paste';
 import { call } from '../api';
+import i18n from '../i18n';
 import { attempt, get, newTerminal, notify, set, useApp, useProject } from '../state';
 import { mix } from '../colors';
 import { onTheme, theme } from '../look';
@@ -13,12 +18,18 @@ import type { Theme } from '../themes';
 import { forShell, TAKES, useDrop } from './drop';
 import { macKey } from './termKeys';
 
-const MAC = /^mac/i.test(navigator.platform);
 import { cx, DropHint, Icon, IconButton, openMenu, onWheelClick, Skeleton, Empty } from './ui';
+
+const MAC = /^mac/i.test(navigator.platform);
+/** The most a program may put in the clipboard at once, through OSC 52. */
+const CLIP = 1_000_000;
 
 interface View {
   term: XTerm;
   fit: FitAddon;
+  search: SearchAddon;
+  /** Opens the search of this terminal. */
+  find?: () => void;
   el: HTMLDivElement;
   ready: boolean;
   /** Nothing on screen yet: programs such as an AI take seconds to draw. */
@@ -88,20 +99,47 @@ function view(id: string): View {
     scrollback: 8000,
     minimumContrastRatio: 3,
     theme: colorsOf(theme()),
-    linkHandler: {
-      activate: (_, url) => {
-        if (/^https?:\/\//.test(url)) void attempt(() => call('app.openExternal', { url }));
-      },
-    },
+    allowProposedApi: true,
+    // Option types characters such as @ on many keyboards. Option+click still selects inside AI tools.
+    macOptionClickForcesSelection: true,
+    linkHandler: { activate: (_, url) => openLink(url) },
   });
   const fit = new FitAddon();
+  const search = new SearchAddon();
   term.loadAddon(fit);
+  term.loadAddon(search);
+  term.loadAddon(new WebLinksAddon((_, url) => openLink(url)));
+  // Emoji and symbols take two columns, as AI tools count them.
+  term.loadAddon(new Unicode11Addon());
+  term.unicode.activeVersion = '11';
   const el = document.createElement('div');
   el.className = 'xhost';
-  const v: View = { term, fit, el, ready: false, blank: true };
+  const v: View = { term, fit, search, el, ready: false, blank: true };
   views.set(id, v);
   term.open(el);
+  gpu(term);
+  // Programs copy with OSC 52, also over SSH. They may write the clipboard, never read it.
+  term.parser.registerOscHandler(52, (data) => {
+    const b64 = data.slice(data.indexOf(';') + 1);
+    if (b64 === '?' || b64.length > CLIP) return true;
+    try {
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      quiet(call('app.copy', { text: new TextDecoder().decode(bytes) }));
+    } catch {
+      // Not base64: nothing to copy.
+    }
+    return true;
+  });
   const send = (data: string) => quiet(call('term.write', { id, data }));
+  el.addEventListener('contextmenu', (e) =>
+    openMenu(e, [
+      ...(term.hasSelection() ? [{ label: i18n.t('term.copy'), icon: 'copy', run: () => copy(term) }] : []),
+      { label: i18n.t('term.paste'), icon: 'clippy', run: () => paste(term, send) },
+      { label: i18n.t('term.selectAll'), icon: 'list-selection', run: () => term.selectAll() },
+      { label: i18n.t('term.find'), icon: 'search', run: () => v.find?.() },
+      { label: i18n.t('term.clear'), icon: 'clear-all', run: () => term.clear() },
+    ]),
+  );
   // Copied text can hold the mark that ends a paste. What follows it would run as if the person typed it.
   el.addEventListener(
     'paste',
@@ -131,8 +169,14 @@ function view(id: string): View {
     const mod = e.ctrlKey || e.metaKey;
     // Copy only with a selection, so Ctrl+C still stops programs. Paste goes through the browser.
     if (mod && k === 'c' && term.hasSelection()) {
-      quiet(navigator.clipboard.writeText(term.getSelection()));
-      term.clearSelection();
+      copy(term);
+      e.preventDefault();
+      return false;
+    }
+    // Cmd+F finds, Cmd+K clears and Cmd+A selects all, as in Terminal and iTerm.
+    const own = MAC && e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey ? MAC_KEYS[k] : undefined;
+    if (own) {
+      own(v);
       e.preventDefault();
       return false;
     }
@@ -160,6 +204,39 @@ function view(id: string): View {
   return v;
 }
 
+function openLink(url: string): void {
+  if (/^https?:\/\//.test(url)) void attempt(() => call('app.openExternal', { url }));
+}
+/** Draws on the GPU: faster, and lines of tables join with no gap. The page draws again if the GPU is lost. */
+function gpu(term: XTerm): void {
+  try {
+    const webgl = new WebglAddon();
+    webgl.onContextLoss(() => webgl.dispose());
+    term.loadAddon(webgl);
+  } catch {
+    // No WebGL here: the page draws it.
+  }
+}
+function copy(term: XTerm): void {
+  quiet(navigator.clipboard.writeText(term.getSelection()));
+  term.clearSelection();
+}
+/** Pastes as Cmd+V does: a picture goes as the key AI tools read it with. */
+function paste(term: XTerm, send: (data: string) => void): void {
+  term.focus();
+  quiet(
+    call('app.paste').then((text) => {
+      if (text === null) send(MAC ? '\x16' : '\x1bv');
+      else if (text) term.paste(printable(text));
+    }),
+  );
+}
+const MAC_KEYS: Partial<Record<string, (v: View) => void>> = {
+  f: (v) => v.find?.(),
+  k: (v) => v.term.clear(),
+  a: (v) => v.term.selectAll(),
+};
+
 /** Types a text in a terminal, as a paste. */
 export function pasteInto(id: string, text: string): void {
   const v = views.get(id);
@@ -172,6 +249,7 @@ export function TerminalView({ id, focus = true }: { id: string; focus?: boolean
   const fontSize = useApp((s) => s.settings.fontSize);
   const alive = useApp((s) => s.terms.some((x) => x.id === id && x.alive));
   const [blank, setBlank] = useState(false);
+  const [finding, setFinding] = useState(false);
   useEffect(() => {
     const box = host.current;
     if (!box) return;
@@ -179,6 +257,7 @@ export function TerminalView({ id, focus = true }: { id: string; focus?: boolean
     box.append(v.el);
     setBlank(v.blank);
     v.drawn = () => setBlank(false);
+    v.find = () => setFinding(true);
     const fit = () => {
       if (box.clientWidth > 60 && box.clientHeight > 30) v.fit.fit();
     };
@@ -188,6 +267,7 @@ export function TerminalView({ id, focus = true }: { id: string; focus?: boolean
     return () => {
       watch.disconnect();
       delete v.drawn;
+      delete v.find;
       v.el.remove();
     };
   }, [id]);
@@ -203,6 +283,71 @@ export function TerminalView({ id, focus = true }: { id: string; focus?: boolean
   return (
     <div className="term" ref={host}>
       {blank && alive && <Skeleton shape="lines" n={3} />}
+      {finding && <Find id={id} close={() => setFinding(false)} />}
+    </div>
+  );
+}
+
+/** Finds text in what the terminal shows and in its history. */
+function Find({ id, close }: { id: string; close: () => void }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState('');
+  const [found, setFound] = useState({ index: -1, count: 0 });
+  const input = useRef<HTMLInputElement>(null);
+  const v = views.get(id);
+  useEffect(() => {
+    input.current?.select();
+    const sub = v?.search.onDidChangeResults(({ resultIndex, resultCount }) =>
+      setFound({ index: resultIndex, count: resultCount }),
+    );
+    return () => sub?.dispose();
+  }, [v]);
+  if (!v) return null;
+  const { sf2 = '#333333', accent = '#ffcc00', brand = '#ffaa00' } = theme().css;
+  const options = {
+    decorations: {
+      matchBackground: `${brand}55`,
+      matchOverviewRuler: brand,
+      activeMatchBackground: accent,
+      activeMatchColorOverviewRuler: accent,
+      matchBorder: sf2,
+    },
+  };
+  const go = (back: boolean, from = text) =>
+    from && (back ? v.search.findPrevious(from, options) : v.search.findNext(from, options));
+  const done = () => {
+    v.search.clearDecorations();
+    close();
+    v.term.focus();
+  };
+  return (
+    <div className="tfind" role="search">
+      <input
+        ref={input}
+        value={text}
+        placeholder={t('term.find')}
+        aria-label={t('term.find')}
+        spellCheck={false}
+        onChange={(e) => {
+          setText(e.target.value);
+          if (e.target.value) go(false, e.target.value);
+          else {
+            v.search.clearDecorations();
+            setFound({ index: -1, count: 0 });
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') go(e.shiftKey);
+          if (e.key === 'Escape') done();
+          e.stopPropagation();
+        }}
+      />
+      <span className="mut">
+        {text && (found.count ? `${found.index + 1}/${found.count}` : t('term.notFound'))}
+      </span>
+      <IconButton icon="arrow-up" label={t('term.previous')} onClick={() => go(true)} />
+      <IconButton icon="arrow-down" label={t('term.next')} onClick={() => go(false)} />
+      <IconButton icon="close" label={t('common.close')} onClick={done} />
     </div>
   );
 }

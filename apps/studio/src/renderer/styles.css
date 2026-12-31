@@ -3255,3 +3255,31 @@ form > .ui-tfc + .ui-tac {
 .welcome .preview {
   height: 150px;
 }
+.tfind {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px 3px 8px;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  background: var(--sf2);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+}
+.tfind input {
+  width: 180px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.tfind .mut {
+  min-width: 48px;
+  font-size: 12px;
+  text-align: right;
+  margin-right: 4px;
+}

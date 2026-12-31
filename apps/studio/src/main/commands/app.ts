@@ -22,6 +22,8 @@ export function appCommands(
     'app.log': ({ level, text }) => system.log.write(level, text),
     'app.showLog': () => system.reveal(system.log.path),
     'app.awake': ({ on }) => system.awake(on),
+    'app.copy': ({ text }) => system.copy(text),
+    'app.paste': () => system.pasted(),
     'update.state': () => system.updates.state,
     'update.check': () => system.updates.check(true),
     'update.install': ({ when }) => system.updates.install(when),
