@@ -2,6 +2,13 @@
 
 Thank you for helping. Questions, ideas and small fixes are welcome. For a large change, open an issue first so we agree on it before you write code.
 
+## Where to start
+
+- Issues labeled [`good first issue`](https://github.com/andreslon/codepilot/labels/good%20first%20issue) are small and explained. Say in the issue that you take one.
+- Translations: every text lives in `apps/studio/src/renderer/i18n/en.json` and `es.json`, with the same keys. A test checks that they match.
+- Themes: `apps/studio/src/renderer/themes.ts` has the themes, and the app also reads the themes of VS Code. See `docs/architecture.md`.
+- Trying the app and reporting what feels wrong helps as much as code.
+
 ## Set up
 
 You need [Bun](https://bun.com) 1.5 or later and git 2.31 or later. `node-pty` has ready-made binaries for Windows and macOS. On Linux it is compiled, so install Python, `make` and a C++ compiler.
