@@ -53,6 +53,8 @@ bun run dev
 | **Actualizaciones** | Las versiones nuevas llegan de los releases de GitHub. Instala ahora, al cerrar la app o después.                                                                                                                                                                                                               |
 | **Barra de menú**   | En macOS: Archivo, Editar, Ver, Ir, Ventana y Ayuda. Ir abre cada página del espacio; Ayuda repite el recorrido o la primera configuración.                                                                                                                                                                     |
 
+![Un recorrido: Inicio, un espacio con sus tareas, una rama nueva para la IA, los cambios, preguntarle a la IA sobre un diff, el presupuesto y el menú de un espacio](docs/images/demo.gif)
+
 ![Primer arranque: elige el tema con una vista previa de la ventana](docs/images/welcome.png)
 
 ![Inicio: actividad de cada espacio, sesiones para continuar y recomendaciones](docs/images/home.png)

@@ -3,6 +3,9 @@
  * It builds a demo home in a temporary folder, opens the built app there, and saves the pictures in docs/images.
  *
  *   bun run build && bun scripts/screenshots.mjs
+ *
+ * It also records docs/images/demo.gif, a short tour of the app. Joining the frames needs Python 3 with Pillow;
+ * without it the pictures are still saved and the GIF is skipped.
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
@@ -195,7 +198,25 @@ write(
   join(data, 'studio.json'),
   JSON.stringify({
     settings: { welcomed: false, toured: true, ai: 'claude', language: 'en' },
-    projects: SPACES.map(([dir, name]) => ({ id: dir, name, folders: [join(code, dir)], ai: null })),
+    projects: SPACES.map(([dir, name]) => ({
+      id: dir,
+      name,
+      folders: [join(code, dir)],
+      ai: null,
+      ...(dir === 'shop'
+        ? {
+            tasks: [
+              { name: 'Fix the lint', prompt: 'Run the linter, fix every error, and run the tests.' },
+              { name: 'Write tests', prompt: 'Add tests for the code changed in this branch.' },
+              {
+                name: 'Release notes',
+                prompt: 'Write the release notes from the commits since the last tag.',
+              },
+            ],
+            budget: { tokens: 60_000, per: 'week' },
+          }
+        : {}),
+    })),
     dismissed: [],
     github: null,
   }),
@@ -205,6 +226,13 @@ write(
 const fake = join(demo, 'bin');
 mkdirSync(fake, { recursive: true });
 writeFileSync(join(fake, 'claude'), '#!/bin/sh\nexec sleep 3600\n', { mode: 0o755 });
+// A shell with a plain prompt: the profile of the system shows the name of the computer and of the person.
+// The app also runs it with -c to read the PATH, so only a terminal gets the interactive shell.
+writeFileSync(
+  join(fake, 'shell'),
+  '#!/bin/sh\nexport PS1="$ "\n[ "$*" = "-l" ] && exec /bin/sh --noprofile --norc -i\nexec /bin/sh "$@"\n',
+  { mode: 0o755 },
+);
 
 // The binary itself: the launcher in node_modules/.bin needs node, which the short PATH leaves out.
 const electron = createRequire(import.meta.url)('electron');
@@ -215,7 +243,7 @@ const app = spawn(electron, ['.', `--user-data-dir=${data}`, `--remote-debugging
     HOME: home,
     USERPROFILE: home,
     CLAUDE_CONFIG_DIR: join(home, '.claude'),
-    SHELL: '/bin/sh',
+    SHELL: join(fake, 'shell'),
     PATH: [fake, '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin'].join(':'),
   },
   stdio: 'ignore',
@@ -258,9 +286,27 @@ const clickText = (text, kinds = 'button, [role=tab], [role=treeitem], a') =>
   run(
     `[...document.querySelectorAll(${JSON.stringify(kinds)})].find((b) => b.innerText.trim().startsWith(${JSON.stringify(text)}))?.click()`,
   );
+/** The pictures are 1440 by 900 whatever the scale of the screen. */
+let SHOT = { format: 'png' };
+const frames = join(demo, 'frames');
+mkdirSync(frames, { recursive: true });
+let frameCount = 0;
+/** One picture of the GIF. */
+const frame = async () => {
+  await sleep(1200);
+  const { result } = await send('Page.captureScreenshot', SHOT);
+  writeFileSync(
+    join(frames, `${String(++frameCount).padStart(2, '0')}.png`),
+    Buffer.from(result.data, 'base64'),
+  );
+};
+const key = async (k, code = k, vk = 0) => {
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk });
+};
 const shot = async (name) => {
   await sleep(1500);
-  const { result } = await send('Page.captureScreenshot', { format: 'png' });
+  const { result } = await send('Page.captureScreenshot', SHOT);
   writeFileSync(join(out, `${name}.png`), Buffer.from(result.data, 'base64'));
   process.stdout.write(`docs/images/${name}.png\n`);
 };
@@ -269,9 +315,12 @@ try {
   await send('Emulation.setDeviceMetricsOverride', {
     width: 1440,
     height: 900,
-    deviceScaleFactor: 1,
+    // 0 keeps the scale of the screen. Forcing 1 on a Retina screen leaves the terminal drawn at half size.
+    deviceScaleFactor: 0,
     mobile: false,
   });
+  const ratio = await run('window.devicePixelRatio');
+  SHOT = { format: 'png', clip: { x: 0, y: 0, width: 1440, height: 900, scale: 1 / ratio } };
   // The first run, from its first step to the tour, which Escape closes.
   for (let i = 0; i < 40 && !(await run(`Boolean(document.querySelector('.welcome .steps'))`)); i++)
     await sleep(500);
@@ -317,7 +366,7 @@ try {
   // A shell in a space lights its tile. The page below does not show the prompt.
   await clickText('Terminal', 'header button');
   await sleep(1500);
-  await click('[data-tour=sessions]');
+  await click('.rail [data-tour=sessions]');
   await sleep(1200);
   await shot('sessions');
 
@@ -325,6 +374,61 @@ try {
   await sleep(800);
   await clickText('30 days');
   await shot('usage');
+
+  // The GIF: a short walk through what a day with the app looks like.
+  await click('[data-tour=home]');
+  await frame();
+  await click('.spacebar .space[title^="Shop"]');
+  await sleep(800);
+  await click('.rail [data-tour=projects]');
+  await frame();
+  await click('.rail [data-tour=sessions]');
+  await frame();
+  await clickText('In a new branch');
+  await sleep(500);
+  await frame();
+  await key('Escape', 'Escape', 27);
+  await click('.rail [data-tour=git]');
+  await sleep(800);
+  await frame();
+  await clickText('types.ts', 'button');
+  await sleep(800);
+  await click('.rail [data-tour=projects]');
+  await sleep(800);
+  await clickText('Ask the AI');
+  await sleep(400);
+  await send('Input.insertText', { text: 'Also export a type for the list of results.' });
+  await frame();
+  await key('Escape', 'Escape', 27);
+  await click('[data-tour=space-usage]');
+  await frame();
+  await run(`(() => {
+    const t = document.querySelector('.spacebar .space[title^="Shop"]');
+    const r = t.getBoundingClientRect();
+    t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.x + 30, clientY: r.y + 20 }));
+  })()`);
+  await frame();
+  await key('Escape', 'Escape', 27);
+  await click('[data-tour=home]');
+  await frame();
+  try {
+    execFileSync('python3', [
+      '-c',
+      [
+        'import sys, glob',
+        'from PIL import Image',
+        'files = sorted(glob.glob(sys.argv[1] + "/*.png"))',
+        'pics = [Image.open(f).convert("RGB").resize((960, 600), Image.LANCZOS) for f in files]',
+        'pics = [p.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for p in pics]',
+        'pics[0].save(sys.argv[2], save_all=True, append_images=pics[1:], duration=2200, loop=0, optimize=True)',
+      ].join('\n'),
+      frames,
+      join(out, 'demo.gif'),
+    ]);
+    process.stdout.write('docs/images/demo.gif\n');
+  } catch {
+    process.stdout.write('Skipped docs/images/demo.gif: it needs Python 3 with Pillow.\n');
+  }
 } finally {
   ws.close();
   app.kill();

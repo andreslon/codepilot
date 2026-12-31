@@ -100,7 +100,7 @@ Events go the other way: `term.data`, `term.changed`, `sessions.changed`, `files
 
 - `scripts/prebuilds.mjs` runs after packing and keeps only the node-pty binaries of the system and processor of the build. Without it, macOS warns that the app is for Intel.
 - The `Installers` workflow builds on each tag `v*`, checks that the tag matches the version, and publishes a GitHub release. macOS builds are signed ad hoc so Apple silicon opens them.
-- `scripts/screenshots.mjs` creates made-up spaces, sessions and changes in a temporary home, opens the built app there, and saves `docs/images`. Run it after `bun run build` when the interface changes.
+- `scripts/screenshots.mjs` creates made-up spaces, sessions and changes in a temporary home, opens the built app there, and saves `docs/images` with the pictures and `demo.gif`. Run it after `bun run build` when the interface changes.
 
 ## Common changes
 

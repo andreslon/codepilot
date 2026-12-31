@@ -53,6 +53,8 @@ bun run dev
 | **Updates**       | New versions come from GitHub releases. Install now, when you close the app, or later.                                                                                                                                                                                                        |
 | **Menu bar**      | On macOS: File, Edit, View, Go, Window and Help. Go opens each page of the space; Help repeats the tour or the first setup.                                                                                                                                                                   |
 
+![A tour: Home, a space with its tasks, a new branch for the AI, the changes, asking the AI about a diff, the budget and the menu of a space](docs/images/demo.gif)
+
 ![First run: choose the theme with a preview of the window](docs/images/welcome.png)
 
 ![Home: activity of each space, sessions to continue and recommendations](docs/images/home.png)
