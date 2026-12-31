@@ -153,6 +153,8 @@ async function start(): Promise<void> {
   const worktrees = join(data, 'worktrees');
   mkdirSync(worktrees, { recursive: true });
   setCopies(worktrees);
+  const branches = join(data, 'branches');
+  mkdirSync(branches, { recursive: true });
   const noSignature = join(data, 'claude-unsigned.json');
   writeFileSync(noSignature, NO_SIGNATURE);
   const language = () => {
@@ -188,7 +190,7 @@ async function start(): Promise<void> {
   /** A session open in another program stops being so with time, without any event. */
   let elsewhere = false;
   const pushSessions = () => {
-    const list = sessionsNow({ store, terms, usage, worktrees });
+    const list = sessionsNow({ store, terms, usage, worktrees, branches });
     elsewhere = list.some((s) => s.state === 'elsewhere');
     const key = JSON.stringify(list);
     if (key === last) return;
@@ -237,6 +239,7 @@ async function start(): Promise<void> {
     terms,
     usage,
     worktrees,
+    branches,
     unsigned: noSignature,
     search: (query) => searcher.run(query),
     replace: (order) => replaceInThread(join(__dirname, 'search-worker.cjs'), order),

@@ -4,10 +4,12 @@ import { answer } from '../ai';
 import * as git from '../git';
 
 import { StudioError } from '../errors';
-import type { Group } from './context';
+import { relative } from 'node:path';
+import { assertInside, isInside } from '../paths';
+import type { Context, Group } from './context';
 import type { Guard } from './guard';
 
-export function gitCommands(g: Guard): Group<'git'> {
+export function gitCommands(g: Guard, c: Pick<Context, 'branches' | 'terms' | 'changed'>): Group<'git'> {
   return {
     'git.stashes': ({ path }) => git.stashes(g.inside(path)),
     'git.stash': ({ path, message }) => git.stash(g.inside(path), message),
@@ -36,6 +38,16 @@ export function gitCommands(g: Guard): Group<'git'> {
     'git.branches': (i) => git.branches(g.inside(i.path)),
     'git.switch': (i) => git.switchTo(g.inside(i.path), i.branch, i.create),
     'git.sync': (i) => git.sync(g.inside(i.path), i.action),
+    'git.dropBranch': async ({ path, force }) => {
+      // Only the folders of branches made here: never a folder of the person.
+      const target = assertInside([c.branches], path);
+      // A branch lives at <branches>/<space>/<name>, nothing above.
+      if (relative(c.branches, target).split(/[\\/]/).length !== 2) throw new StudioError('outside', path);
+      // What still runs there, such as the AI, would hold the folder.
+      for (const t of c.terms.list()) if (t.alive && isInside(target, t.cwd)) c.terms.kill(t.id);
+      await git.dropBranchCopy(target, force);
+      c.changed();
+    },
   };
 }
 

@@ -203,6 +203,8 @@ export const INPUTS = {
   'git.branches': repo,
   'git.switch': z.object({ path, branch: ref, create: z.boolean().optional() }),
   'git.sync': z.object({ path, action: z.enum(['fetch', 'pull', 'push']) }),
+  /** Takes away the folder of a branch where an AI worked. The branch stays. */
+  'git.dropBranch': z.object({ path, force: z.boolean() }),
   'term.create': z.object({
     cwd: path,
     projectId: id.nullish(),
@@ -232,6 +234,8 @@ export const INPUTS = {
       .regex(/^\w[\w-]{5,99}$/)
       .optional(),
     prompt: z.string().max(20_000).optional(),
+    /** A new branch, in its own folder, so the AI does not touch the files of the person. */
+    branch: ref.optional(),
   }),
   'sessions.read': z.object({ id, limit: z.number().int().min(1).max(2000) }),
   'kit.list': z.object({ projectId: id, fresh: z.boolean().optional() }),
@@ -543,7 +547,7 @@ export interface PullDetail extends Omit<PullRow, 'projectId' | 'folder' | 'requ
 }
 
 export interface Outputs {
-  'app.info': { language: 'en' | 'es'; platform: string; version: string; home: string };
+  'app.info': { language: 'en' | 'es'; platform: string; version: string; home: string; branches: string };
   'app.openExternal': void;
   'app.reveal': void;
   'app.log': void;
@@ -600,6 +604,7 @@ export interface Outputs {
   'git.branches': Branch[];
   'git.switch': void;
   'git.sync': string;
+  'git.dropBranch': void;
   'term.create': TermInfo;
   'term.write': void;
   'term.send': void;

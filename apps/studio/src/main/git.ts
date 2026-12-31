@@ -461,6 +461,21 @@ export async function worktree(path: string, target: string, prNumber: number, s
     throw e;
   }
 }
+/** A new branch from the commit in use, in its own folder, where an AI works without touching the files of the person. */
+export async function branchCopy(repo: string, target: string, branch: string): Promise<void> {
+  try {
+    await write(repo, ['worktree', 'add', '-b', branch, target, 'HEAD']);
+  } catch (e) {
+    await write(repo, ['worktree', 'remove', '--force', target]).catch(() => {});
+    throw e;
+  }
+}
+/** Takes away the folder of a branch; the branch and its commits stay. Git refuses when it has changes, unless forced. */
+export async function dropBranchCopy(target: string, force: boolean): Promise<void> {
+  const common = (await read(target, ['rev-parse', '--path-format=absolute', '--git-common-dir'])).out.trim();
+  if (!common) throw new StudioError('failed', target);
+  await write(dirname(common), ['worktree', 'remove', ...(force ? ['--force'] : []), target]);
+}
 /** Git refuses when the copy has changes, and then it stays. */
 export async function removeWorktree(path: string, target: string): Promise<void> {
   await write(path, ['worktree', 'remove', target]).catch(() => {});

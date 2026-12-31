@@ -555,6 +555,7 @@ describe('commands', () => {
       terms: { list: () => [] },
       usage: { all: () => [] },
       worktrees: join(dir, 'worktrees'),
+      branches: join(dir, 'branches'),
       system,
     } as unknown as Context;
     return { project, run: createCommands(c) };
@@ -572,6 +573,10 @@ describe('commands', () => {
     await refused(() => run['fs.rename']({ from: root, to: join(root, 'x') }));
     await refused(() => run['fs.trash']({ path: root }));
     await refused(() => run['git.status']({ path: dir }));
+    // Only the folder of a branch made here goes: not a project, nor the folder of every branch.
+    await refused(() => run['git.dropBranch']({ path: root, force: true }));
+    await refused(() => run['git.dropBranch']({ path: join(dir, 'branches'), force: true }));
+    await refused(() => run['git.dropBranch']({ path: join(dir, 'branches', 'id'), force: true }));
     expect(readFileSync(out, 'utf8')).toBe('x');
   });
   it('finds the pull requests of the repositories inside a folder, by their main copy', async () => {

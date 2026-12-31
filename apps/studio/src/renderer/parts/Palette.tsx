@@ -19,6 +19,7 @@ import {
   openSession,
   set,
   runTask,
+  startApart,
   startSession,
   useApp,
   saveSettings,
@@ -137,6 +138,13 @@ export function Palette({ mode }: { mode: NonNullable<State['palette']> }) {
         .map((r) => r.x);
     const commands: Item[] = [
       ['newSession', t('side.newSession'), 'add', () => void startSession(), press('Shift+N')],
+      [
+        'apart',
+        `${t('side.newSession')}: ${t('apart.new').toLowerCase()}`,
+        'git-branch',
+        () => project && void startApart(project.id),
+        '',
+      ],
       ['terminal', t('term.new'), 'terminal', () => void newTerminal(), press('J')],
       [
         'search',

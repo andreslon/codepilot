@@ -834,5 +834,17 @@
     "meter": "{{used}} of {{limit}} output tokens, {{period}}",
     "dayIn": "today",
     "weekIn": "the last 7 days"
+  },
+  "apart": {
+    "badge": "AI branch",
+    "drop": "Take away this folder",
+    "dropTitle": "Take away the folder of {{branch}}?",
+    "dropText": "The branch {{branch}} and its commits stay: you can still merge it or open a pull request.",
+    "dropDirty": "It has changes that are not committed. They are lost. The branch {{branch}} and its commits stay.",
+    "dropped": "Folder taken away",
+    "new": "In a new branch",
+    "newTitle": "New session in its own branch",
+    "newText": "The AI works in a copy of the repository on a new branch, so your files do not change. Review its changes in Git, then open a pull request or take the folder away.",
+    "name": "Branch"
   }
 }

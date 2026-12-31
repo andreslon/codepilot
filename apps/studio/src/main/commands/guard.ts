@@ -8,7 +8,7 @@ import type { Context } from './context';
 export function createGuard(c: Context) {
   const { store } = c;
   const folders = () => store.projects.flatMap((p) => p.folders);
-  const work = () => [...folders(), c.worktrees];
+  const work = () => [...folders(), c.worktrees, c.branches];
   /** A folder or file inside an open project. */
   const inside = (p: string) => assertInside(work(), p);
   /** Also allows the shared agents, skills and rules. */

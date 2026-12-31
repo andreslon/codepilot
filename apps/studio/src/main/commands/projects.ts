@@ -1,7 +1,8 @@
 /** Projects: add, inspect, suggest and watch. */
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename } from 'node:path';
+import { readdir } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import type { Suggestion } from '../../shared/contract';
 import { StudioError } from '../errors';
 import * as git from '../git';
@@ -63,7 +64,15 @@ export function projectCommands(c: Context, g: Guard): Group<'projects'> {
     'projects.cloneCancel': () => {
       cloning?.abort();
     },
-    'projects.repos': async ({ id }) => (await Promise.all(g.project(id).folders.map(reposIn))).flat(),
+    'projects.repos': async ({ id }) => {
+      const own = (await Promise.all(g.project(id).folders.map(reposIn))).flat();
+      // The branches where an AI works apart come after, to review and take away.
+      const home = join(c.branches, id);
+      const apart = (await readdir(home).catch(() => []))
+        .map((name) => join(home, name))
+        .filter((f) => existsSync(join(f, '.git')));
+      return [...own, ...apart];
+    },
     'projects.inspect': ({ paths }) => pool(paths, inspect),
     'projects.suggest': () => {
       const seen = new Map<string, Suggestion>();

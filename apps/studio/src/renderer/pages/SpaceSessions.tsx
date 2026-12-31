@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { Session } from '../../shared/contract';
 import { SessionRow } from '../parts/Side';
 import { Button, Empty, Icon, SearchField, Segmented } from '../parts/ui';
-import { runTask, set, startSession, useApp, useScope } from '../state';
+import { runTask, set, startApart, startSession, useApp, useScope } from '../state';
 import { About } from './Home';
 
 type Show = 'all' | 'open' | 'waiting';
@@ -42,6 +42,9 @@ export function SpaceSessions() {
         </h1>
         <About />
         <span className="sp" />
+        <Button icon="git-branch" onClick={() => void startApart(scope.id)}>
+          {t('apart.new')}
+        </Button>
         <Button icon="add" primary onClick={() => void startSession({ projectId: scope.id })}>
           {t('side.newSession')}
         </Button>

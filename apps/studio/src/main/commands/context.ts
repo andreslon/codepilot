@@ -45,6 +45,8 @@ export interface Context {
   system: System;
   /** Copies of pull requests, in a folder for each project. */
   worktrees: string;
+  /** Branches where an AI works apart from the person, in a folder for each project. Hooks run there. */
+  branches: string;
   replace: (order: Order) => Promise<Changed[]>;
   search: (query: Query) => Promise<Found>;
   changed: () => void;
@@ -62,14 +64,17 @@ export type Group<P extends string> = {
   [C in Command as C extends `${P}.${string}` ? C : never]: Handlers[C];
 };
 
-type Sources = Pick<Context, 'store' | 'terms' | 'usage' | 'worktrees'>;
+type Sources = Pick<Context, 'store' | 'terms' | 'usage' | 'worktrees' | 'branches'>;
 /** Projects with the folder of their copies, so a review stays in the project where it started. */
 const extended = new WeakMap<Project[], Project[]>();
 export function owners(c: Sources): Project[] {
   const { projects } = c.store;
   const list =
     extended.get(projects) ??
-    projects.map((p) => ({ ...p, folders: [...p.folders, join(c.worktrees, p.id)] }));
+    projects.map((p) => ({
+      ...p,
+      folders: [...p.folders, join(c.worktrees, p.id), join(c.branches, p.id)],
+    }));
   extended.set(projects, list);
   return list;
 }

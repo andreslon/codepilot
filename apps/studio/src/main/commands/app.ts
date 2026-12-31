@@ -16,6 +16,7 @@ export function appCommands(
       platform: process.platform,
       version: system.version,
       home: homedir(),
+      branches: c.branches,
     }),
     'app.openExternal': ({ url }) => system.openExternal(url),
     'app.reveal': ({ path }) => system.reveal(g.editable(path)),

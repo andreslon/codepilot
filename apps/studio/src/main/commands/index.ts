@@ -18,7 +18,7 @@ export function createCommands(c: Context): Handlers {
     ...appCommands(c, guard),
     ...projectCommands(c, guard),
     ...fileCommands(c, guard),
-    ...gitCommands(guard),
+    ...gitCommands(guard, c),
     ...sessionCommands(c, guard),
     ...kitCommands(c, guard),
     ...usageCommands(c),

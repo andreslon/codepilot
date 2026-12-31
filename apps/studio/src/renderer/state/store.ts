@@ -119,7 +119,7 @@ let state: State = {
   ready: false,
   help: null,
   pull: null,
-  info: { language: 'en', platform: '', version: '', home: '' },
+  info: { language: 'en', platform: '', version: '', home: '', branches: '' },
   settings: {
     language: 'auto',
     ai: null,

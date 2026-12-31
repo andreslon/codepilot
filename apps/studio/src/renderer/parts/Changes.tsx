@@ -9,6 +9,8 @@ import type { Commit, GitChange, Project } from '../../shared/contract';
 import { call, useLoad } from '../api';
 import {
   ask,
+  get,
+  set,
   attempt,
   notify,
   openTab,
@@ -19,7 +21,7 @@ import {
   unsavedIn,
   useRepos,
 } from '../state';
-import { baseName, joinPath } from '../paths';
+import { baseName, isIn, joinPath } from '../paths';
 import { NewPull, type Prepared } from './NewPull';
 import { gitLetter } from './tree';
 import {
@@ -96,6 +98,9 @@ function Repo({ path, alone, projectId }: { path: string; alone: boolean; projec
   const [writing, setWriting] = useState(false);
   const ai = useApp((s) => preferredAi(s.projects.find((p) => p.id === projectId) ?? null));
   const [pull, setPull] = useState<Prepared | null>(null);
+  const branchesHome = useApp((s) => s.info.branches);
+  /** A branch where an AI works apart, in a folder the app made. */
+  const apart = Boolean(branchesHome) && isIn(branchesHome, path);
   const setMessage = (v: string) => {
     messages.set(path, v);
     setText(v);
@@ -225,14 +230,31 @@ function Repo({ path, alone, projectId }: { path: string; alone: boolean; projec
       ]);
     });
   };
+  /** The folder goes; the branch and its commits stay, to merge or to open a pull request. */
+  const dropApart = async () => {
+    const dirty = data.changes.length > 0;
+    const yes = await ask({
+      title: t('apart.dropTitle', { branch }),
+      text: t(dirty ? 'apart.dropDirty' : 'apart.dropText', { branch }),
+      yes: t('apart.drop'),
+      danger: dirty,
+    });
+    if (yes === null) return;
+    const ok = await attempt(() => call('git.dropBranch', { path, force: dirty }), t('apart.dropped'));
+    if (ok)
+      set({
+        repos: { ...get().repos, [projectId]: (get().repos[projectId] ?? []).filter((r) => r !== path) },
+      });
+  };
   const all = (what: 'stage' | 'unstage', list: GitChange[]) =>
     void doing(() => call(`git.${what}`, { path, files: list.map((c) => c.file) }));
   return (
     <section className={cx('repo', !data.changes.length && 'clean')}>
       {pull && <NewPull path={path} projectId={projectId} ready={pull} onClose={() => setPull(null)} />}
-      {!alone && (
+      {(!alone || apart) && (
         <b className="ell">
-          <Icon n="repo" c="mut" /> {baseName(path)}
+          <Icon n={apart ? 'git-branch' : 'repo'} c="mut" /> {baseName(path)}
+          {apart && <Badge>{t('apart.badge')}</Badge>}
         </b>
       )}
       <div className="repoh">
@@ -259,6 +281,9 @@ function Repo({ path, alone, projectId }: { path: string; alone: boolean; projec
           }
         />
         <IconButton icon="archive" label={t('git.stashes')} disabled={busy} onClick={kept} />
+        {apart && (
+          <IconButton icon="trash" label={t('apart.drop')} disabled={busy} onClick={() => void dropApart()} />
+        )}
         <IconButton icon="sync" label={t('git.fetch')} disabled={busy} onClick={() => sync('fetch')} />
         <IconButton
           icon="arrow-down"

@@ -35,6 +35,26 @@ function needProject(): void {
   notify(i18n.t('project.needOne'));
 }
 /** Returns whether it started. */
+/** Asks the name of a new branch, then starts a session there, apart from the files of the person. */
+export async function startApart(projectId: string): Promise<boolean> {
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  const name = await ask({
+    title: i18n.t('apart.newTitle'),
+    text: i18n.t('apart.newText'),
+    yes: i18n.t('side.newSession'),
+    value: `ai/${stamp}`,
+    label: i18n.t('apart.name'),
+  });
+  const branch = name?.trim().replace(/\s+/g, '-');
+  if (!branch) return false;
+  const ok = await startSession({ projectId, branch });
+  // Git shows the new branch next to the others.
+  if (ok)
+    void call('projects.repos', { id: projectId }).then((list) =>
+      set((s) => ({ repos: { ...s.repos, [projectId]: list } })),
+    );
+  return ok;
+}
 /** Starts a session with a saved prompt of the space. */
 export function runTask(projectId: string, task: Task): Promise<boolean> {
   return startSession({ projectId, prompt: task.prompt });
@@ -46,6 +66,7 @@ export async function startSession(
     resume?: string | undefined;
     prompt?: string | undefined;
     folder?: string | undefined;
+    branch?: string | undefined;
   } = {},
 ): Promise<boolean> {
   const projectId = o.projectId ?? get().projectId;
@@ -66,6 +87,7 @@ export async function startSession(
       resume: o.resume,
       prompt: o.prompt,
       folder: o.folder,
+      branch: o.branch,
     });
     openTab({ kind: 'session', id: t.sessionId ?? `term:${t.id}` }, projectId);
   });

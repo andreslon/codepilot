@@ -1,10 +1,13 @@
 /** Terminals, AI tools and their sessions. */
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { basename } from 'node:path';
+import { mkdir } from 'node:fs/promises';
+import { basename, join, relative } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { detect, launch, TOOLS } from '../ai';
 import { pasted } from '../../shared/paste';
+import { StudioError } from '../errors';
+import * as git from '../git';
 import { isInside } from '../paths';
 import { readTranscript } from '../sessions';
 import { defaultShell } from '../terminals';
@@ -68,7 +71,7 @@ export function sessionCommands(c: Context, g: Guard): Group<'term'> & Group<'ai
       return (await detect()).map((a) => ({ ...a, sessions: counts.get(a.id) ?? 0 }));
     },
     'sessions.list': () => sessionsNow(c),
-    'sessions.start': ({ projectId, ai, folder, resume, prompt }) => {
+    'sessions.start': async ({ projectId, ai, folder, resume, prompt, branch }) => {
       const p = g.project(projectId);
       const before = resume ? terms.list().filter((t) => t.sessionId === resume) : [];
       const open = before.find((t) => t.alive);
@@ -80,7 +83,16 @@ export function sessionCommands(c: Context, g: Guard): Group<'term'> & Group<'ai
         old?.cwd && g.work().some((r) => isInside(r, old.cwd as string)) && existsSync(old.cwd)
           ? old.cwd
           : (folder ?? p.folders[0]);
-      const cwd = g.inside(wanted ?? '');
+      let cwd = g.inside(wanted ?? '');
+      if (branch && !resume) {
+        const repo = (await git.status(cwd)).root;
+        if (!repo) throw new StudioError('failed', 'This folder has no git repository.');
+        const target = join(c.branches, p.id, `${basename(repo)}-${branch.replace(/[^\w.-]+/g, '-')}`);
+        if (existsSync(target)) throw new StudioError('failed', `${target} already exists.`);
+        await mkdir(join(c.branches, p.id), { recursive: true });
+        await git.branchCopy(repo, target, branch);
+        cwd = join(target, relative(repo, cwd));
+      }
       const extra = p.folders.filter((f) => !isInside(f, cwd) && existsSync(f));
       const id = resume ?? randomUUID();
       const l = launch(ai, {

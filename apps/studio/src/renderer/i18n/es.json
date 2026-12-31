@@ -834,5 +834,17 @@
     "meter": "{{used}} de {{limit}} tokens de salida, {{period}}",
     "dayIn": "hoy",
     "weekIn": "los últimos 7 días"
+  },
+  "apart": {
+    "badge": "Rama de IA",
+    "drop": "Quitar esta carpeta",
+    "dropTitle": "¿Quitar la carpeta de {{branch}}?",
+    "dropText": "La rama {{branch}} y sus commits se quedan: aún puedes hacer merge o abrir un pull request.",
+    "dropDirty": "Tiene cambios sin commit. Se pierden. La rama {{branch}} y sus commits se quedan.",
+    "dropped": "Carpeta quitada",
+    "new": "En una rama nueva",
+    "newTitle": "Nueva sesión en su propia rama",
+    "newText": "La IA trabaja en una copia del repositorio en una rama nueva, así tus archivos no cambian. Revisa sus cambios en Git, luego abre un pull request o quita la carpeta.",
+    "name": "Rama"
   }
 }

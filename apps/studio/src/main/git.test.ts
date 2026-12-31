@@ -272,3 +272,19 @@ describe('work of a branch', () => {
     await g('stash', 'pop');
   });
 });
+
+describe('branch apart', () => {
+  it('makes a branch in its own folder, and takes the folder away while the branch stays', async () => {
+    await g('stash', '-u');
+    const target = `${dir}-apart`;
+    await git.branchCopy(dir, target, 'ai/test');
+    expect(existsSync(join(target, 'a.txt'))).toBe(true);
+    writeFileSync(join(target, 'x.txt'), 'x');
+    await expect(git.dropBranchCopy(target, false)).rejects.toMatchObject({ code: 'failed' });
+    await git.dropBranchCopy(target, true);
+    expect(existsSync(target)).toBe(false);
+    expect((await g('branch', '--list', 'ai/test')).out).toContain('ai/test');
+    await g('branch', '-D', 'ai/test');
+    await g('stash', 'pop');
+  });
+});

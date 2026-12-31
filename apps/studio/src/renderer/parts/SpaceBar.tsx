@@ -10,6 +10,7 @@ import {
   removeProject,
   runTask,
   set,
+  startApart,
   startSession,
   useApp,
   type Page,
@@ -127,6 +128,7 @@ function Tile({
       onContextMenu={(e) =>
         openMenu(e, [
           { label: t('side.newSession'), icon: 'add', run: () => void startSession({ projectId: p.id }) },
+          { label: t('apart.new'), icon: 'git-branch', run: () => void startApart(p.id) },
           ...(p.tasks ?? []).map((x) => ({
             label: x.name,
             icon: 'tasklist',
