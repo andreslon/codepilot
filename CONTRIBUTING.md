@@ -27,6 +27,8 @@ $env:CODEPILOT_PROFILE="$env:TEMP\codepilot"; bun run dev         # PowerShell
 
 [Architecture](docs/architecture.md) explains the code and the common changes.
 
+If you work with an AI, `AGENTS.md` gives it the map and the rules, and `CLAUDE.md` with `.claude/` adds rules, skills, commands and review agents for Claude Code.
+
 ## Send a change
 
 1. Branch from `main`: `feat/<name>`, `fix/<name>` or `chore/<name>`.

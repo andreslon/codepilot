@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(bun install)",
+      "Bash(bun check)",
+      "Bash(bun lint)",
+      "Bash(bun fmt)",
+      "Bash(bun fmt --check)",
+      "Bash(bun test)",
+      "Bash(bun test:*)",
+      "Bash(bun run build)",
+      "Bash(bun run verify)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": ["Read(./.env)", "Read(./.env.*)"]
+  }
+}
