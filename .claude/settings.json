@@ -13,8 +13,27 @@
       "Bash(bun run verify)",
       "Bash(git status)",
       "Bash(git diff:*)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(bun audit:*)",
+      "Bash(bun outdated)",
+      "Bash(git show:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)"
     ],
     "deny": ["Read(./.env)", "Read(./.env.*)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && (bun fmt >/dev/null 2>&1 || bunx bun@1.5.0 fmt >/dev/null 2>&1 || true)",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
   }
 }
