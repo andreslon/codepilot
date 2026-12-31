@@ -2795,14 +2795,16 @@ form > .ui-tfc + .ui-tac {
   gap: 4px;
   min-width: 0;
 }
-.cloning .bar-track {
+.cloning .bar-track,
+.meter .bar-track {
   height: 4px;
   margin-top: 4px;
   border-radius: 2px;
   background: var(--sf3);
   overflow: hidden;
 }
-.cloning .bar-fill {
+.cloning .bar-fill,
+.meter .bar-fill {
   display: block;
   height: 100%;
   border-radius: 2px;
@@ -3366,4 +3368,27 @@ form > .ui-tfc + .ui-tac {
   background: transparent;
   border: 1px dashed var(--ln2);
   color: var(--mut);
+}
+.budget-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.budget-row > :first-child {
+  max-width: 260px;
+}
+.meter {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+.meter .bar-fill {
+  background: var(--ok);
+}
+.meter.warn .bar-fill {
+  background: var(--warn);
+}
+.meter.bad .bar-fill {
+  background: var(--bad);
 }

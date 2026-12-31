@@ -819,5 +819,20 @@
     "prompt": "Prompt",
     "promptPlaceholder": "Run the linter, fix every error, and run the tests.",
     "remove": "Remove {{name}}"
+  },
+  "budget": {
+    "title": "Budget",
+    "intro": "The output tokens of the AI you want to spend in this space. You get a warning at 80% and at 100%; nothing stops.",
+    "limit": "Limit",
+    "none": "No limit",
+    "thousands": "thousand tokens",
+    "per": "Period",
+    "day": "today",
+    "week": "last 7 days",
+    "near": "{{name}} used {{percent}}% of its budget for {{period}}.",
+    "over": "{{name}} went over its budget for {{period}}.",
+    "meter": "{{used}} of {{limit}} output tokens, {{period}}",
+    "dayIn": "today",
+    "weekIn": "the last 7 days"
   }
 }

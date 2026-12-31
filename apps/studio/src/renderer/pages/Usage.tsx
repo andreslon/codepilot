@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { About, SeeAll } from './Home';
-import type { Usage } from '../../shared/contract';
+import type { Budget, Usage } from '../../shared/contract';
 import { call, useLoad } from '../api';
 import i18n from '../i18n';
 import { useApp, useScope } from '../state';
@@ -280,12 +280,41 @@ function Hours({ hours }: { hours: number[][] }) {
     </section>
   );
 }
+function Meter({ used, budget }: { used: number; budget: Budget }) {
+  const { t } = useTranslation();
+  const share = used / budget.tokens;
+  let tone = 'ok';
+  if (share >= 1) tone = 'bad';
+  else if (share >= 0.8) tone = 'warn';
+  return (
+    <div
+      className={cx('meter', tone)}
+      role="meter"
+      aria-valuenow={used}
+      aria-valuemin={0}
+      aria-valuemax={budget.tokens}
+    >
+      <span>
+        {t('budget.meter', {
+          used: compact(used),
+          limit: compact(budget.tokens),
+          period: t(`budget.${budget.per}In`),
+        })}
+      </span>
+      <span className="bar-track">
+        <span className="bar-fill" style={{ width: `${Math.min(100, share * 100)}%` }} />
+      </span>
+    </div>
+  );
+}
 export function UsagePage() {
   const { t } = useTranslation();
   const projects = useApp((s) => s.projects);
   const updated = useApp((s) => s.sessions.reduce((n, x) => Math.max(n, x.updatedAt), 0));
   const [days, setDays] = useState(30);
-  const projectId = useScope()?.id ?? null;
+  const scope = useScope();
+  const projectId = scope?.id ?? null;
+  const spent = useApp((s) => (projectId ? s.spent[projectId] : undefined));
   const {
     data: u,
     error,
@@ -313,6 +342,7 @@ export function UsagePage() {
           options={[7, 30, 90].map((d) => [d, t('usage.days', { count: d })])}
         />
       </div>
+      {scope?.budget && spent !== undefined && <Meter used={spent} budget={scope.budget} />}
       {error && !u && <Failed error={error} retry={reload} />}
       {!u && !error && (
         <>

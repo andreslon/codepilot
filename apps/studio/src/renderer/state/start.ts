@@ -6,6 +6,7 @@ import { isIn } from '../paths';
 import { attempt, notify } from './messages';
 import { openSession } from './sessions';
 import { get, set, subscribe, type State } from './store';
+import { watchBudgets } from './budget';
 import { linkTabs } from './tabs';
 
 const SAVED = 'studio.layout';
@@ -47,6 +48,7 @@ export async function boot(): Promise<void> {
     ready: true,
   });
   void call('ai.detect').then((ais) => set({ ais }));
+  watchBudgets();
   window.studio.on('sessions.changed', (list) => {
     set({ sessions: list });
     linkTabs(list);

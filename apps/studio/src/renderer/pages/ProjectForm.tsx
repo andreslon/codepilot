@@ -5,11 +5,18 @@ import { TextArea } from '../affect/text-area';
 import { Select } from '../affect/select';
 import { Badge } from '../affect/badge';
 import { useTranslation } from 'react-i18next';
-import { INPUTS, type AiId, type Events, type FolderInfo, type Task } from '../../shared/contract';
+import {
+  INPUTS,
+  type AiId,
+  type Budget,
+  type Events,
+  type FolderInfo,
+  type Task,
+} from '../../shared/contract';
 import { call, useLoad } from '../api';
 import { ask, attempt, get, goto, notify, openProject, removeProject, set, useApp } from '../state';
 import { baseName, samePath as same } from '../paths';
-import { Button, H2, Icon, IconButton, Skeleton, cx, AiMark } from '../parts/ui';
+import { Button, H2, Icon, IconButton, Segmented, Skeleton, cx, AiMark } from '../parts/ui';
 
 /** A project holds up to this many folders. */
 const MANY = 30;
@@ -38,6 +45,10 @@ export function ProjectForm({ id }: { id: string }) {
   const [ai, setAi] = useState<AiId | ''>(old?.ai ?? '');
   const [folders, setFolders] = useState<string[]>(old?.folders ?? []);
   const [tasks, setTasks] = useState<Task[]>(old?.tasks ?? []);
+  /** Thousands of output tokens; empty means no budget. */
+  const [limit, setLimit] = useState(old?.budget ? String(Math.round(old.budget.tokens / 1000)) : '');
+  const [per, setPer] = useState<Budget['per']>(old?.budget?.per ?? 'day');
+  const thousands = Math.round(Number(limit));
   const editTask = (i: number, patch: Partial<Task>) =>
     setTasks((all) => all.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const add = (list: string[]) =>
@@ -65,6 +76,7 @@ export function ProjectForm({ id }: { id: string }) {
         tasks: tasks
           .map((x) => ({ name: (x.name.trim() || x.prompt.trim()).slice(0, 60), prompt: x.prompt.trim() }))
           .filter((x) => x.prompt),
+        budget: thousands >= 1 ? { tokens: thousands * 1000, per } : null,
       });
       set({ projects: await call('projects.list'), sessions: await call('sessions.list') });
       openProject(p.id);
@@ -269,6 +281,31 @@ export function ProjectForm({ id }: { id: string }) {
             />
           </div>
         ))}
+      </section>
+      <section>
+        <H2 icon="dashboard">{t('budget.title')}</H2>
+        <p className="mut">{t('budget.intro')}</p>
+        <div className="budget-row">
+          <TextField
+            label={t('budget.limit')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            value={limit}
+            placeholder={t('budget.none')}
+            suffix={t('budget.thousands')}
+            onChange={(e) => setLimit(e.target.value)}
+          />
+          <Segmented
+            label={t('budget.per')}
+            value={per}
+            onChange={setPer}
+            options={[
+              ['day', t('budget.day')],
+              ['week', t('budget.week')],
+            ]}
+          />
+        </div>
       </section>
       <div className="btns">
         {!old && folders.length > 1 && (

@@ -819,5 +819,20 @@
     "prompt": "Prompt",
     "promptPlaceholder": "Corre el linter, arregla todos los errores y corre los tests.",
     "remove": "Quitar {{name}}"
+  },
+  "budget": {
+    "title": "Presupuesto",
+    "intro": "Los tokens de salida de la IA que quieres gastar en este espacio. Avisa al 80% y al 100%; nada se detiene.",
+    "limit": "Límite",
+    "none": "Sin límite",
+    "thousands": "mil tokens",
+    "per": "Periodo",
+    "day": "hoy",
+    "week": "últimos 7 días",
+    "near": "{{name}} usó el {{percent}}% de su presupuesto de {{period}}.",
+    "over": "{{name}} pasó su presupuesto de {{period}}.",
+    "meter": "{{used}} de {{limit}} tokens de salida, {{period}}",
+    "dayIn": "hoy",
+    "weekIn": "los últimos 7 días"
   }
 }

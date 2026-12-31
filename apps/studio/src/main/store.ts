@@ -93,11 +93,13 @@ export class Store {
     const project: Project = {
       tasks: old?.tasks,
       hidden: old?.hidden,
+      budget: old?.budget,
       ...input,
       id: input.id ?? randomUUID(),
     };
     if (!project.tasks?.length) delete project.tasks;
     if (!project.hidden) delete project.hidden;
+    if (!project.budget) delete project.budget;
     // A new list every time: others keep what they worked out from the old one.
     this.data.projects = projects.some((p) => p.id === project.id)
       ? projects.map((p) => (p.id === project.id ? project : p))

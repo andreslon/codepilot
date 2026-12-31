@@ -24,11 +24,16 @@ export const ProjectSchema = z.object({
     .array(z.object({ name: z.string().trim().min(1).max(60), prompt: z.string().trim().min(1).max(10_000) }))
     .max(30)
     .optional(),
+  /** The most output tokens the person wants to spend here in a day or in the last 7 days. */
+  budget: z
+    .object({ tokens: z.number().int().min(1000).max(10_000_000_000), per: z.enum(['day', 'week']) })
+    .nullish(),
   /** Out of the bar on the left, still in the lists. */
   hidden: z.boolean().optional(),
 });
 export type Project = z.infer<typeof ProjectSchema>;
 export type Task = NonNullable<Project['tasks']>[number];
+export type Budget = NonNullable<Project['budget']>;
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/);
 export const SettingsSchema = z.object({

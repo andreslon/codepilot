@@ -11,6 +11,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Each space shows when the GitHub checks of its branch failed, with a red dot, or are running. Passing checks stay quiet.
 - Spaces keep tasks: saved prompts such as "fix the lint" that open a new session from the space menu, the Sessions page or the commands.
 - Spaces can be dragged to another place in the bar, and hidden from it without being removed. Hidden spaces stay one click away.
+- A space can have a budget of output tokens for the day or the last 7 days. You get a warning at 80% and at 100%, and its Usage page shows how much is left.
 - Terminals find text with Cmd+F, clear with Cmd+K and select all with Cmd+A. Right click copies, pastes, finds and clears. Plain URLs open in the browser, and programs can copy with OSC 52, also over SSH.
 
 ### Fixed

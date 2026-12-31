@@ -112,6 +112,8 @@ export interface State {
   /** The screen stays on. Off each time the app starts. */
   awake: boolean;
   progress: { done: number; total: number };
+  /** Output tokens each space with a budget spent in its period. */
+  spent: Record<string, number>;
 }
 let state: State = {
   ready: false,
@@ -160,6 +162,7 @@ let state: State = {
   question: null,
   notice: null,
   awake: false,
+  spent: {},
   update: null,
   progress: { done: 0, total: 0 },
 };
